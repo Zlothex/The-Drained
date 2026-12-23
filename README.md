@@ -48,6 +48,9 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 - **The lights come back.** Every link you solve on the evidence board lights up more houses.
 - **They check the closets.** Hold your breath when the footsteps stop in front of you.
 - **A map you unlock on foot.** Drive back to any place you have found.
+- **A phone that still reaches 1987.** Call the town from the booth, then use your evidence to make Mr. Grant talk.
+- **The model town.** Someone built the whole town on a school table. You are in it too, and you are not alone.
+- **Trailer mode.** Play a short trailer from the pause menu and record it for your channel.
 - **3D sound.** Wear headphones and you will hear which side the footsteps come from.
 - **Scarce supplies.** Search the houses and the bags the search party left behind.
 - **Find your way.** A compass and a marker show where to go. You can turn the marker off.
