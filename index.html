@@ -7145,7 +7145,7 @@ const _l=X.lights;X.lights=function(pl,plc,eye,reg){_l&&_l(pl,plc,eye,reg);if(st
 
 </script>
 <script>
-window.__BUILD={"v": "2.5", "id": "2026122304", "n": [["Okuldaki karar görevinde takılma düzeltildi: oyun artık dolaba gitmen gerektiğini söylüyor ve oku gösteriyor.", "Fixed the school mission getting stuck: the game now tells you to go to the closet and shows the way."], ["Karar ekranı açıkken telefon kilitlenince oyunun donması düzeltildi.", "Fixed the game freezing when the phone locked during a decision."], ["Sekiz yeni kısa sahne: mum yanan evlere girince o evde yaşananları izliyorsun.", "Eight new short scenes: enter a house with a burning candle and watch what happened there."], ["Anılar bölümünde artık hikâyenin özeti var.", "The Memories page now has a summary of the story."], ["Yeni QULVARIS introsu.", "New QULVARIS intro."]]};
+window.__BUILD={"v": "2.6", "id": "2026122305", "n": [["Ev anıları artık baştan sona izleniyor, geçme düğmesi kaldırıldı.", "House memories now play in full, the skip button is gone."], ["Okuldaki karar görevinde takılma düzeltildi: oyun artık dolaba gitmen gerektiğini söylüyor ve oku gösteriyor.", "Fixed the school mission getting stuck: the game now tells you to go to the closet and shows the way."], ["Karar ekranı açıkken telefon kilitlenince oyunun donması düzeltildi.", "Fixed the game freezing when the phone locked during a decision."], ["Sekiz yeni kısa sahne: mum yanan evlere girince o evde yaşananları izliyorsun.", "Eight new short scenes: enter a house with a burning candle and watch what happened there."], ["Anılar bölümünde artık hikâyenin özeti var.", "The Memories page now has a summary of the story."]]};
 // ===== ext21: güncelleme ekranı + bilgisayara yükleme =====
 (function(){
 const X=window.EXT,B=window.__BUILD,L2=(a,b)=>settings.lang==='en'?b:a;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
@@ -7331,35 +7331,34 @@ const F=[
   lampF:t=>t<13?1:t<13.5?(Math.sin(t*70)>0?.6:.05):0,
   ev:[[.8,()=>{try{SND.musicbox(0);}catch(e){}}],[12.6,bell],[23.3,()=>{lock();pad(110,8,.07);}]]}];
 /* ---------- ekran ---------- */
-const O=document.createElement('div');O.id='memO';O.innerHTML='<div class="v"></div><div class="lb t"></div><div class="lb b"></div><div class="hd"><b></b><span></span></div><div class="sub"></div><div class="fd"></div><button class="sk" type="button"></button>';document.body.appendChild(O);
-const $o=q=>O.querySelector(q),SUB=$o('.sub'),HD=$o('.hd'),FD=$o('.fd'),SK=$o('.sk');
+const O=document.createElement('div');O.id='memO';O.innerHTML='<div class="v"></div><div class="lb t"></div><div class="lb b"></div><div class="hd"><b></b><span></span></div><div class="sub"></div><div class="fd"></div>';document.body.appendChild(O);
+const $o=q=>O.querySelector(q),SUB=$o('.sub'),HD=$o('.hd'),FD=$o('.fd');
 const css=document.createElement('style');css.textContent=`#memO{position:fixed;inset:0;z-index:150;display:none;pointer-events:none;font-family:Georgia,serif}#memO .v{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,190,110,.05) 30%,rgba(40,18,4,.62) 100%)}
 #memO .lb{position:absolute;left:0;right:0;height:11vh;background:#000}#memO .lb.t{top:0}#memO .lb.b{bottom:0}
 #memO .hd{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:calc(11vh + 18px);color:#efe4cc;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .9s}#memO .hd b{display:block;font-weight:normal;letter-spacing:.14em;font-size:clamp(15px,2vw,24px);color:#e8bd76}#memO .hd span{font-size:clamp(14px,1.6vw,19px)}
 #memO .sub{position:absolute;left:8vw;right:8vw;bottom:calc(11vh + 14px);text-align:center;color:#f4ead6;font-size:clamp(17px,2.1vw,27px);line-height:1.35;text-shadow:0 2px 6px #000,0 0 3px #000,0 0 14px rgba(0,0,0,.8);opacity:0;transition:opacity .3s}#memO .sub b{display:block;font-weight:normal;color:#e8bd76;font-size:.74em;letter-spacing:.06em}#memO .sub.d{font-style:italic;color:#cfe0ee}
-#memO .fd{position:absolute;inset:0;background:#000;opacity:0}#memO .sk{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(11vh + 12px);pointer-events:auto;background:rgba(0,0,0,.55);border:1px solid #6a5636;border-radius:4px;color:#e2d6be;padding:11px 18px;font:14px system-ui,sans-serif;cursor:pointer}
+#memO .fd{position:absolute;inset:0;background:#000;opacity:0}
 body.memo>*:not(#c):not(canvas):not(#memO):not(.screen):not(#cine){visibility:hidden!important}
 #memA .flm{max-width:760px;margin:0 auto 26px;text-align:left;font-family:Georgia,serif;color:#e6dcc6}#memA .flm h3{font-weight:normal;color:#e8bd76;font-size:18px;margin:0 0 10px;text-align:center}#memA .flm ol{margin:0;padding:0;list-style:none}#memA .flm li{padding:9px 0;border-top:1px solid rgba(200,170,110,.22);font-size:15px;line-height:1.45}#memA .flm li small{display:block;color:#b59a68;font-size:13px}#memA .flm li.no{color:#857c6c}`;document.head.appendChild(css);
 /* ---------- oynatma ---------- */
 let A=null;const nm=w=>{if(w===D)return'Dean';const q=w.split('|');return L2(q[0],q[1]||q[0]);};
-const keys=e=>{if(!A||paused)return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(e.type==='keydown'&&!e.repeat&&A.t>1&&(e.code==='Space'||e.code==='Enter'||e.code==='Escape'))end();};
+const keys=e=>{if(!A||paused)return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(e.type==='keydown'&&!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))togglePause(true);};
 function start(f,o){if(A)return false;const h=o.h,s=o.chair&&o.chair[0]<o.x?-1:1;
  const dx=h.doorOut[0]-o.x,dz=h.doorOut[1]-o.z,hw=(h.x1-h.x0)/2,hd=(h.z1-h.z0)/2;const dr=Math.abs(dx)>Math.abs(dz)?[Math.sign(dx)*s*(hw-.45),0]:[0,Math.sign(dz)*(hd-.45)];
  (f.wear||[]).forEach(wear);A={f,o,s,t:-.9,hw,hd,dr,ev:0,ln:-1,last:performance.now(),sv:{flash:P.flash,hand:P.G&&P.G.hand,tvOn:o.tvOn,out:o.out,on:o.on}};
  choosing=true;try{for(const k in K)K[k]=false;}catch(e){}P.flash=false;try{if(P.phone)P.phone=false;$('phone').classList.remove('on');}catch(e){}
  addEventListener('keydown',keys,true);addEventListener('keyup',keys,true);
- $o('.hd b').textContent=L2(...f.when);$o('.hd span').textContent=L2(...f.who);SK.textContent=TOUCH.on?L2('Geç','Skip'):L2('Geç (Boşluk)','Skip (Space)');SUB.style.opacity=0;HD.style.opacity=0;FD.style.opacity=0;O.style.display='block';
+ $o('.hd b').textContent=L2(...f.when);$o('.hd span').textContent=L2(...f.who);SUB.style.opacity=0;HD.style.opacity=0;FD.style.opacity=0;O.style.display='block';
  try{tone(520,1.2,.05,'sine',180);noiseHit(.9,500,.6,.12,'lowpass');}catch(e){}return true;}
 function end(){if(!A)return;const a=A,o=a.o;A=null;try{strip();}catch(e){}removeEventListener('keydown',keys,true);removeEventListener('keyup',keys,true);X.cam=null;X.amb=null;X.fogC=null;choosing=false;document.body.classList.remove('memo');
  o.tvOn=a.sv.tvOn;o.out=a.sv.out;o.on=a.sv.on;P.flash=a.sv.flash;if(P.G&&a.sv.hand!==undefined)P.G.hand=a.sv.hand;
- SUB.style.opacity=0;HD.style.opacity=0;SK.style.display='none';FD.style.opacity=1;let k=1;const iv=setInterval(()=>{if(A){clearInterval(iv);return;}k-=.05;FD.style.opacity=Math.max(0,k);if(k<=0){clearInterval(iv);O.style.display='none';}},45);
+ SUB.style.opacity=0;HD.style.opacity=0;FD.style.opacity=1;let k=1;const iv=setInterval(()=>{if(A){clearInterval(iv);return;}k-=.05;FD.style.opacity=Math.max(0,k);if(k<=0){clearInterval(iv);O.style.display='none';}},45);
  if(!a.re){const r=load();if(!r.f.includes(a.f.id))r.f.push(a.f.id);if(!r.h.includes(o.i))r.h.push(o.i);save(r);const n=r.f.length;setTimeout(()=>{try{pickMsg(L2('Ev anısı ','House memory ')+n+' / '+F.length);if(n===1)hint(L2('İçinde mum yanan başka evler de var. Her birinde hikâyenin bir parçası saklı. Hepsini Anılar bölümünden okuyabilirsin.','Other houses have a candle burning inside. Each one holds a piece of the story. You can read them all under Memories.'),9);if(n===F.length)say(L2('Şimdi anlıyorum. O gece ne olduğunu artık biliyorum.','Now I understand. I know what happened that night.'),5);}catch(e){}},1300);}}
-SK.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(A&&A.t>.3)end();});for(const n of['touchstart','touchend','mousedown'])SK.addEventListener(n,e=>e.stopPropagation(),{passive:true});
 const wp=(a,p)=>[a.o.x+cl(p[0],-a.hw+.32,a.hw-.32)*a.s,a.o.B+p[1],a.o.z+cl(p[2],-a.hd+.32,a.hd-.32)];
 function step(dt){const a=A,f=a.f,o=a.o;if(state!=='play'){end();return;}
  O.style.display=paused?'none':'block';if(paused)return;choosing=true;a.t+=dt;const t=a.t;
- if(t<0){FD.style.opacity=ez((t+.9)/.8);SK.style.display='none';return;}
- if(!a.in){a.in=1;document.body.classList.add('memo');SK.style.display='block';HD.style.opacity=1;}
+ if(t<0){FD.style.opacity=ez((t+.9)/.8);return;}
+ if(!a.in){a.in=1;document.body.classList.add('memo');HD.style.opacity=1;}
  P.flash=false;if(P.G)P.G.hand='none';o.tvOn=0;
  FD.style.opacity=t<1.2?1-ez(t/1.2):ez((t-(f.dur-1.1))/1);
  a.lv=f.lamp*(f.lampF?f.lampF(t):1);o.out=f.day||a.lv<.04?1:0;const day=f.day||0,w=a.lv;const nt=day?0:Math.max(0,1-w*4);X.amb=[.055+.10*w+.30*day+.075*nt,.06+.075*w+.31*day+.1*nt,.08+.045*w+.33*day+.15*nt];X.fogC=day?[.42*day+.03,.45*day+.03,.48*day+.04]:null;
