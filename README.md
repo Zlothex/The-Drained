@@ -2,6 +2,8 @@
   <a href="https://zlothex.github.io/The-Drained/"><img src="images/cover.jpg" alt="The Drained: a flashlight throws the shadow of someone who is not there onto an old house" width="100%"></a>
 </p>
 
+<p align="center"><img src="icon-192.png" alt="The Drained icon" width="96"></p>
+
 <h1 align="center">The Drained</h1>
 
 <p align="center">
@@ -25,6 +27,8 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
   <img src="images/house.jpg" alt="A dry house with a set table, a burning candle and a television showing static" width="49%">
   <img src="images/shadow.jpg" alt="The shadow of a person on a wall with nobody standing there" width="49%">
   <img src="images/supplies.jpg" alt="A search party backpack with a first aid kit and a box of shells" width="49%">
+  <img src="images/lights.jpg" alt="At 9:47 the houses light up and a figure stands in a doorway" width="49%">
+  <img src="images/camp.jpg" alt="The search team camp with a radio, a map and missing posters" width="49%">
 </p>
 
 ## What to expect
@@ -33,6 +37,8 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 - **A drowned town to explore.** Muddy houses, a school, a church, a cave under the well and the tunnels inside the dam.
 - **Houses the water never touched.** The clocks stopped at 9:47 and someone left a candle burning.
 - **Things that came up with the mud.** Freeze them with your camera flash, fight back or hide in a wardrobe and hold your breath.
+- **The bell at 9:47.** When it rings, every house lights up. Stay away from the windows.
+- **The search team's camp.** Four people came before you. Read what they left behind.
 - **A long story in 10 chapters.** Diaries, tapes, old Polaroids and phone calls from a number you do not know.
 - **3D sound.** Wear headphones and you will hear which side the footsteps come from.
 - **Scarce supplies.** Search the houses and the bags the search party left behind.
@@ -55,6 +61,10 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 | Phone | T | |
 | Hint | Y | |
 | Pause | Esc or P | Start / Options |
+
+## Install it
+
+Open the game in Chrome or Edge on a computer and choose **Install Game** in the main menu. It gets its own icon and window. New versions install themselves when you open the game.
 
 ## If it runs slowly
 
