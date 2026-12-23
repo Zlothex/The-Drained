@@ -12,7 +12,7 @@
 
 <h3 align="center"><a href="https://zlothex.github.io/The-Drained/">▶ Play free in your browser</a></h3>
 
-<p align="center">Computer only · Keyboard and mouse or gamepad · English and Turkish · No sign-up</p>
+<p align="center">Computer and phone · Keyboard and mouse, gamepad or touch · English and Turkish · No sign-up</p>
 
 ## The story
 
@@ -62,9 +62,11 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 | Hint | Y | |
 | Pause | Esc or P | Start / Options |
 
+On a phone, turn it sideways. Drag on the left to walk, push all the way to run, drag on the right to look around. Buttons appear when you need them.
+
 ## Install it
 
-Open the game in Chrome or Edge on a computer and choose **Install Game** in the main menu. It gets its own icon and window. New versions install themselves when you open the game.
+Open the game in Chrome or Edge and choose **Install Game** in the main menu. It gets its own icon and window. New versions install themselves when you open the game.
 
 ## If it runs slowly
 
