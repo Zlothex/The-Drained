@@ -658,7 +658,7 @@ let seed=1987;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 // ================= WEBGL =================
 const cv=document.getElementById('c');
-const gl=cv.getContext('webgl',{antialias:true})||cv.getContext('experimental-webgl');
+const gl=cv.getContext('webgl',{antialias:!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),powerPreference:'high-performance',alpha:false,stencil:false})||cv.getContext('experimental-webgl');
 if(!gl){document.getElementById('load').textContent='Bu bilgisayar WebGL desteklemiyor. Chrome veya Edge ile açın.';throw new Error('no webgl');}
 window.FBXON=!!(window.FBXDATA&&window.FBXRT&&typeof DecompressionStream!=='undefined'&&gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)>=200);
 const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;attribute vec4 aBW;attribute vec2 aUV;varying vec2 vUV;${window.FBXON?'attribute vec4 aBI;uniform vec4 uDQ[44];':''}
@@ -1230,8 +1230,8 @@ W.box(-35.5,.01,15.7,-34.5,.03,16.6,[.18,.13,.08,.5]);W.beam([-35.4,.04,16.15],[
  });}catch(e){console.warn('p29',e);}})();
 const SCELL=16,SR=[];(function(){const p=W.p,n=W.n,c=W.c,nt=p.length/9,m=new Map();for(let t=0;t<nt;t++){const k=Math.floor((p[t*9]+p[t*9+3]+p[t*9+6])/3/SCELL)*4096+Math.floor((p[t*9+2]+p[t*9+5]+p[t*9+8])/3/SCELL);let l=m.get(k);if(!l)m.set(k,l=[]);l.push(t);}
  const P2=[],N2=[],C2=[];for(const l of m.values()){const s=P2.length/3;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const t of l){for(let j=0;j<9;j++){P2.push(p[t*9+j]);N2.push(n[t*9+j]);}for(let j=0;j<12;j++)C2.push(c[t*12+j]);for(let j=0;j<3;j++){const x=p[t*9+j*3],z=p[t*9+j*3+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}}SR.push([(x0+x1)/2,(z0+z1)/2,Math.hypot(x1-x0,z1-z0)/2,s,P2.length/3-s]);}W.p=P2;W.n=N2;W.c=C2;})();
-let SDRAW=0;function drawStatic(eye,f){const l=Math.hypot(f[0],f[2]);let wide=l<.35;const fx=f[0]/(l||1),fz=f[2]/(l||1);const hf=Math.atan(Math.tan(settings.fov*Math.PI/180*.45)*(cv.width/cv.height))+.12+Math.abs(f[1])*.5,co=Math.cos(Math.min(3,hf)),si=Math.sin(Math.min(3,hf));let s=-1,n=0;SDRAW=0;
- for(const r of SR){const dx=r[0]-eye[0],dz=r[1]-eye[2],R=r[2]+2,d=Math.hypot(dx,dz);let v=d<R+14;if(!v&&d<225+R){if(wide)v=true;else{const a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);v=hf>1.5||(a*si-b*co>-R&&a>-R);}}if(!v)continue;if(s>=0&&s+n===r[3])n+=r[4];else{if(n)gl.drawArrays(gl.TRIANGLES,s,n);SDRAW+=n;s=r[3];n=r[4];}}if(n)gl.drawArrays(gl.TRIANGLES,s,n);SDRAW+=n;}
+let SDRAW=0;function drawStatic(eye,f){const l=Math.hypot(f[0],f[2]);let wide=l<.35;const fx=f[0]/(l||1),fz=f[2]/(l||1);const hf=Math.atan(Math.tan(settings.fov*Math.PI/180*.45)*(cv.width/cv.height))+.12+Math.abs(f[1])*.5,co=Math.cos(Math.min(3,hf)),si=Math.sin(Math.min(3,hf));let s=-1,n=0;SDRAW=0;const FD=Math.min(225,Math.max(40,2.55/(window.__fog||.0113)));
+ for(const r of SR){const dx=r[0]-eye[0],dz=r[1]-eye[2],R=r[2]+2,d=Math.hypot(dx,dz);let v=d<R+14;if(!v&&d<FD+R){if(wide)v=true;else{const a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);v=hf>1.5||(a*si-b*co>-R&&a>-R);}}if(!v)continue;if(s>=0&&s+n===r[3])n+=r[4];else{if(n)gl.drawArrays(gl.TRIANGLES,s,n);SDRAW+=n;s=r[3];n=r[4];}}if(n)gl.drawArrays(gl.TRIANGLES,s,n);SDRAW+=n;}
 const STATIC=W.upload();
 const REG={cave:{x0:200,x1:280,z0:-35,z1:35,y:CY},gal:{x0:300,x1:364,z0:-28,z1:28,y:GY},heart:{x0:418,x1:462,z0:-22,z1:22,y:HY},base:{x0:500,x1:540,z0:-20,z1:20,y:BY}};
 function regionOf(x){if(x<150)return'world';if(x<290)return'cave';if(x<400)return'gal';if(x<480)return'heart';return'base';}
@@ -2623,7 +2623,7 @@ function render(){
   if(state==='play'&&S.m===12&&reg==='world'){gl.clearColor(.01,.012,.014,1);}
   const PV=mmul(persp(settings.fov*Math.PI/180*.9,w/h,.05,220),lookAt(eye,[eye[0]+f[0],eye[1]+f[1],eye[2]+f[2]],[0,1,0]));
   gl.uniformMatrix4fv(U.uPV,false,PV);gl.uniform3fv(U.uCam,eye);gl.uniform3fv(U.uFDir,state==='menu'?f:flashDir);gl.uniform1f(U.uFlash,state==='menu'?0:flash);setRig(state==='menu'?[]:RIG);if(window.SHADOW)SHADOW.pass(eye,f,state==='menu'?null:RIG);{const dk=settings.dark??1;gl.uniform1f(U.uExp,(settings.bri||1)*[1.3,1.18,1.0][dk]);gl.uniform1f(U.uGam,[.8,.87,1.0][dk]);}
-  gl.uniform1f(U.uFog,(EXT.fogK||1)*inHam?.11:reg==='base'?.085:dl>0?(.042-.026*dl):(state==='play'&&S.m===12&&reg==='world')?.06:under?.2:reg==='cave'?.065:reg==='gal'?.07:reg==='heart'?.045:(state==='menu'?.022:.042));gl.uniform3fv(U.uFogC,EXT.fogC||fogC);gl.uniform1f(U.uTime,time);
+  gl.uniform1f(U.uFog,window.__fog=(EXT.fogK||1)*inHam?.11:reg==='base'?.085:dl>0?(.042-.026*dl):(state==='play'&&S.m===12&&reg==='world')?.06:under?.2:reg==='cave'?.065:reg==='gal'?.07:reg==='heart'?.045:(state==='menu'?.022:.042));gl.uniform3fv(U.uFogC,EXT.fogC||fogC);gl.uniform1f(U.uTime,time);
   if(state==='menu')setAmb(.32,.36,.42);else if(inHam)setAmb(.22,.23,.23);else if(reg==='base')setAmb(.045,.055,.048);else if(reg==='gal')setAmb(.05,.035,.035);else if(reg==='heart')setAmb(.08,.03,.035);else if(cave)setAmb(.045,.045,.05);else if(state==='play'&&S.m===12)setAmb(.035,.04,.05);else setAmb(.09+.38*dl,.1+.4*dl,.125+.4*dl);
   const flick=.85+Math.sin(time*13)*.08+Math.sin(time*31)*.05;let pl,plc;
   const ml=[eye[0],eye[1],eye[2],(P.muzzle>0?5:P.photoT>0?10:0)];
@@ -2737,13 +2737,13 @@ function grain(){if(settings.gfx===0)return;const d=gimg.data;for(let i=0;i<d.le
 let last=performance.now()/1000;
 function frame(){requestAnimationFrame(frame);frameNo++;if(state!=='play'){if(AC&&MUSG){setMusic(EXT.music||'menu');musicTick();}}const now=performance.now()/1000;const dt=Math.min(.05,now-last);last=now;time+=dt;navCd-=dt;
   const pad=INTRO?null:pollPad();
-  if(state==='play'&&!paused&&!reading&&!choosing)update(dt,pad);
+  if(state==='play'&&!paused&&!reading&&!choosing)try{update(dt,pad);}catch(e){if((EXT.__ue=(EXT.__ue||0)+1)<4)console.warn('güncelleme',e);}
   if(glitchT>0){glitchT-=dt;if(glitchT<=0)$('glitch').classList.remove('on');}if(whispT>0){whispT-=dt;if(whispT<=0)$('whisper').style.opacity=0;}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(pickT>0){pickT-=dt;if(pickT<=0)$('pick').textContent='';}
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').style.opacity=0;}
   document.body.classList.toggle('playing',state==='play'&&!paused&&!choosing);
-  render();snapCapture();hud(dt);grain();
+  if(!(EXT.glLost&&EXT.glLost()))try{render();snapCapture();hud(dt);grain();}catch(e){if((EXT.__fe=(EXT.__fe||0)+1)<4)console.warn('kare',e);}
   document.body.style.filter=fadeT>0?`brightness(${Math.abs(fadeT-.3)/.3})`:'';}
 STORY_TR=$('story').innerHTML;
 // ================= ENGLISH / İNGİLİZCE =================
@@ -7145,7 +7145,7 @@ const _l=X.lights;X.lights=function(pl,plc,eye,reg){_l&&_l(pl,plc,eye,reg);if(st
 
 </script>
 <script>
-window.__BUILD={"v": "2.6", "id": "2026122305", "n": [["Ev anıları artık baştan sona izleniyor, geçme düğmesi kaldırıldı.", "House memories now play in full, the skip button is gone."], ["Okuldaki karar görevinde takılma düzeltildi: oyun artık dolaba gitmen gerektiğini söylüyor ve oku gösteriyor.", "Fixed the school mission getting stuck: the game now tells you to go to the closet and shows the way."], ["Karar ekranı açıkken telefon kilitlenince oyunun donması düzeltildi.", "Fixed the game freezing when the phone locked during a decision."], ["Sekiz yeni kısa sahne: mum yanan evlere girince o evde yaşananları izliyorsun.", "Eight new short scenes: enter a house with a burning candle and watch what happened there."], ["Anılar bölümünde artık hikâyenin özeti var.", "The Memories page now has a summary of the story."]]};
+window.__BUILD={"v": "2.7", "id": "2026122306", "n": [["Siyah ekranda kalma düzeltildi: görüntü kaybolursa oyun kendini yeniler ve kaldığın yerden devam eder.", "Fixed the black screen: if the picture is lost, the game refreshes and continues where you left off."], ["Telefonda çok daha az bellek kullanıyor ve uzakta görünmeyen yerleri çizmiyor.", "Uses far less memory on phones and skips distant things you cannot see."], ["Ev anıları artık baştan sona izleniyor, geçme düğmesi kaldırıldı.", "House memories now play in full, the skip button is gone."], ["Okuldaki karar görevinde takılma düzeltildi: oyun artık dolaba gitmen gerektiğini söylüyor ve oku gösteriyor.", "Fixed the school mission getting stuck: the game now tells you to go to the closet and shows the way."], ["Karar ekranı açıkken telefon kilitlenince oyunun donması düzeltildi.", "Fixed the game freezing when the phone locked during a decision."]]};
 // ===== ext21: güncelleme ekranı + bilgisayara yükleme =====
 (function(){
 const X=window.EXT,B=window.__BUILD,L2=(a,b)=>settings.lang==='en'?b:a;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
@@ -7445,6 +7445,47 @@ X.fix25={get last(){return last;}};
 
 </script>
 <script>
+// ===== ext26: siyah ekran koruması + telefon (Android / iPhone) hızlandırma =====
+(function(){
+const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a;
+const MB=X.MB=(()=>{try{return TOUCH.on||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));}catch(e){return false;}})();
+const IOS=X.IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const RK='drained_devam',LS=localStorage,SS=sessionStorage;
+/* ---------- 1) kaldığın yeri sürekli hatırla ---------- */
+const prim=o=>{const r={};for(const k in o){const v=o[k];if(v===null||['number','boolean','string'].includes(typeof v))r[k]=v;else if(Array.isArray(v)&&v.every(q=>q===null||['number','boolean','string'].includes(typeof q)))r[k]=v;}return r;};
+function snap(){try{if(state!=='play'||!S||S.m<0||(X.arrival&&X.arrival.on)||P.hp<=0||X.busyWorld)return;const f=X.films&&X.films.on;LS.setItem(RK,JSON.stringify({t:Date.now(),slot:SLOT,diff:DIFFI,m:S.m,x:P.x,y:P.y,z:P.z,yaw:P.yaw,hp:P.hp,med:P.med,film:P.film,bat:P.bat,ammo:P.ammo,res:P.res,cur:P.cur,nt:!!X.noTorch,S:f?null:prim(S),g:S.g?{p:prim(S.g),d:(S.g.items||[]).map(i=>!!i.done)}:null,pg:PAGES.map(p=>!!p.taken),br:BRAZ.map(b=>!!b.lit),gr:GRAVES.map(b=>!!b.lit),w:[WATER.y,WATER.target,WATER.rate],ck:CLOCK.h}));SS.setItem('drained_live','1');}catch(e){}}
+setInterval(()=>{if(state==='play'&&!paused)snap();else if(state==='menu'&&!X.__resuming)try{SS.removeItem('drained_live');}catch(e){}},4000);
+addEventListener('pagehide',snap);document.addEventListener('visibilitychange',()=>{if(document.hidden)snap();});
+function resume(){let r=null;try{r=JSON.parse(LS.getItem(RK));}catch(e){}if(!r||Date.now()-r.t>36e5*6||!(r.m>=0))return false;X.__resuming=true;
+ try{SLOT=r.slot;DIFFI=r.diff;X.heroPending=false;beginGame(r.m);X.heroPending=false;if(X.arrival&&X.arrival.on)X.arrival.finish();X.noTorch=r.nt;
+  if(r.S){const g=S.g;for(const k in r.S)if(k!=='m')S[k]=r.S[k];S.g=g;}if(r.g&&S.g){Object.assign(S.g,r.g.p);(S.g.items||[]).forEach((i,n)=>i.done=!!r.g.d[n]);}
+  PAGES.forEach((p,i)=>p.taken=r.pg[i]);BRAZ.forEach((b,i)=>b.lit=r.br[i]);GRAVES.forEach((b,i)=>b.lit=r.gr[i]);[WATER.y,WATER.target,WATER.rate]=r.w;CLOCK.h=r.ck;
+  P.x=r.x;P.y=r.y+.05;P.z=r.z;P.yaw=r.yaw;P.vy=0;P.hp=Math.max(35,r.hp);P.med=r.med;P.film=r.film;P.bat=Math.max(20,r.bat);E.length=0;togglePause(true);}catch(e){console.warn('devam',e);}
+ X.__resuming=false;return true;}
+X.resume={snap,go:resume};
+if(SS.getItem('drained_live')==='1'){let n=0;const iv=setInterval(()=>{if(++n>200)return clearInterval(iv);try{if(state!=='menu'||!document.getElementById('title').classList.contains('on')||document.getElementById('qv')||!window.QulvarisIntro)return;clearInterval(iv);setTimeout(()=>{if(state==='menu'&&!(window.CINE&&CINE.playing))resume();},150);}catch(e){}},100);}
+/* ---------- 2) ekran kartı görüntüyü bırakırsa ---------- */
+const V=document.createElement('div');V.id='glLost';V.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#0b0d10;color:#eee6d6;display:none;align-items:center;justify-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;padding:24px';document.body.appendChild(V);
+let lost=false;const reload=()=>{if(document.hidden){document.addEventListener('visibilitychange',()=>{if(!document.hidden)location.reload();},{once:true});return;}location.reload();};
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(lost)return;lost=true;snap();try{const a=JSON.parse(SS.getItem('drained_lost')||'[]').filter(t=>Date.now()-t<6e5);a.push(Date.now());SS.setItem('drained_lost',JSON.stringify(a));if(a.length>1){settings.q=0;settings.shd=0;settings.res=480;settings.lowmem=1;saveSettings();}
+  V.textContent=a.length>4?L2('Telefonun belleği yetmiyor. Diğer uygulamaları kapatıp dokun.','Your phone is out of memory. Close other apps, then tap.'):L2('Görüntü yenileniyor, kaldığın yerden devam edeceksin…','Refreshing the picture, you will continue where you left off…');V.style.display='flex';if(a.length>4){V.addEventListener('click',()=>{SS.removeItem('drained_lost');reload();});return;}}catch(_){}
+ setTimeout(reload,900);},false);
+X.glLost=()=>lost;
+/* ---------- 3) tam ekrana geçiş yanlışlıkla duraklatmasın ---------- */
+let bt=0;const _bg=window.beginGame;window.beginGame=beginGame=function(){bt=performance.now();return _bg.apply(this,arguments);};
+const _tp=window.togglePause;window.togglePause=togglePause=function(f){if(f===true&&TOUCH.on&&!document.hidden&&!X.__resuming&&performance.now()-bt<3000)return;return _tp.apply(this,arguments);};
+/* ---------- 4) ekran uyumasın, sayfa kaymasın ---------- */
+let wl=null;const wake=async()=>{try{if(!wl&&navigator.wakeLock&&state==='play'&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);}}catch(e){wl=null;}};if(MB)setInterval(wake,5000);
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+if(IOS){const un=()=>{try{audioInit();if(AC&&AC.state!=='running')AC.resume();}catch(e){}};addEventListener('touchend',un,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)un();});}
+/* ---------- 5) çok yavaşsa kaliteyi kendisi düşürür ---------- */
+let n=0,t0=performance.now(),bad=0;(function loop(){requestAnimationFrame(loop);n++;const t=performance.now();if(t-t0<3000)return;const fps=n*1000/(t-t0);n=0;t0=t;if(!MB||state!=='play'||paused||document.hidden){bad=0;return;}
+ if(fps<23&&(window.__DRS||999)<=330){if(++bad>=2&&settings.q>0){bad=0;settings.q=0;saveSettings();pickMsg(L2('Akıcılık için efektler azaltıldı','Effects reduced for smoother play'));}}else bad=0;X.fps=fps;})();
+if(MB){const c=document.createElement('style');c.textContent='#pause,#x7sat{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}#c{will-change:auto}';document.head.appendChild(c);}
+})();
+
+</script>
+<script>
 // FBXG — Mixamo karakterlerini oyun motoruna bağlar (yalnız PC sürümü)
 (function(){
 const G=window.FBXG={on:false,err:null,GB:{}};
@@ -7453,18 +7494,21 @@ G.ROLE={jour:'remy',sib:'c21',nuri:'c23'};
 let inited=false,M16=new Float32Array(16);
 function ok(){return window.FBXON&&G.on&&U.uDQ&&AL.BI>=0;}
 G.ok=ok;
+// telefonda dokular küçültülür (iPhone bellek sınırı)
+const MB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+function fit(im,lim){if(!MB)return im;let low=false;try{low=!!settings.lowmem;}catch(e){}const L=low?256:lim;if(im.width<=L)return im;const c=document.createElement('canvas');c.width=c.height=L;c.getContext('2d').drawImage(im,0,0,L,L);return c;}
 async function load(){
  try{await FBXRT.load(window.FBXDATA);
   for(const k in FBXRT.chars){const C=FBXRT.chars[k];const mk=(d,t)=>{const b=gl.createBuffer();gl.bindBuffer(t||gl.ARRAY_BUFFER,b);gl.bufferData(t||gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b;};
    const g={p:mk(C.pos),n:mk(C.nrm),uv:mk(C.uv),bi:mk(C.bi),bw:mk(C.bw),subs:C.subs.map(s=>({b:mk(s.idx,gl.ELEMENT_ARRAY_BUFFER),n:s.n,m:s.m})),tex:[]};
    const an=gl.getExtension('EXT_texture_filter_anisotropic');
    for(const src of C.tex){const im=new Image();im.src=src;await im.decode();const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tx);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fit(im,1024));gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.activeTexture(gl.TEXTURE0);g.tex.push(tx);}
    G.GB[k]=g;C.pos=C.nrm=C.uv=null;}
   const VR=window.FBXDATA.vars||{};G.on=true;// ana karakterler hazır; düşman dokuları arkadan yüklenir
-  for(const v in VR){const d=VR[v],bg=G.GB[d.base];const g=Object.assign({},bg,{tex:[]});for(const src of d.tex){const im=new Image();im.src=src;await im.decode();const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);g.tex.push(tx);await new Promise(r=>setTimeout(r,30));}
+  for(const v in VR){const d=VR[v],bg=G.GB[d.base];const g=Object.assign({},bg,{tex:[]});for(const src of d.tex){const im=new Image();im.src=src;await im.decode();const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fit(im,512));gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);g.tex.push(tx);await new Promise(r=>setTimeout(r,30));}
    FBXRT.chars[v]=Object.assign({},FBXRT.chars[d.base],{mats:d.mats});G.GB[v]=g;}
   window.FBXDATA=null;console.log('FBXG hazır',Object.keys(G.GB));}
  catch(e){G.err=e;console.warn('FBXG yüklenemedi',e);}}
