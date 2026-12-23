@@ -44,6 +44,10 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 - **Places that wake up when you get close.** A diner, a fairground, a drive-in, a cornfield, a bell tower and a clothing store with too many mannequins.
 - **An evidence board.** Connect what you find and work out what happened that night. Your choices end up on the front page.
 - **Tools with a price.** Drive your car, fire a flare or read hidden writing with a purple light. The engine wakes everything.
+- **Three endings.** Ring the bell, silence it, or step into the light and see the town above.
+- **The lights come back.** Every link you solve on the evidence board lights up more houses.
+- **They check the closets.** Hold your breath when the footsteps stop in front of you.
+- **A map you unlock on foot.** Drive back to any place you have found.
 - **3D sound.** Wear headphones and you will hear which side the footsteps come from.
 - **Scarce supplies.** Search the houses and the bags the search party left behind.
 - **Find your way.** A compass and a marker show where to go. You can turn the marker off.
