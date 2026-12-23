@@ -37,6 +37,7 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 - **A drowned town to explore.** Muddy houses, a school, a church, a cave under the well and the tunnels inside the dam.
 - **Houses the water never touched.** The clocks stopped at 9:47 and someone left a candle burning.
 - **Things that came up with the mud.** Freeze them with your camera flash, fight back or hide in a wardrobe and hold your breath.
+- **1987 is still there.** Step out of a dry house and you may see the town on its last day.
 - **The bell at 9:47.** When it rings, every house lights up. Stay away from the windows.
 - **The search team's camp.** Four people came before you. Read what they left behind.
 - **A long story in 10 chapters.** Diaries, tapes, old Polaroids and phone calls from a number you do not know.

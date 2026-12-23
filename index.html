@@ -2192,10 +2192,10 @@ addEventListener('touchstart',()=>{enableTouch();audioInit();},{passive:true,cap
     const up=e=>{e.preventDefault();if(k!=='run')b.classList.remove('on');if(k==='fire')TOUCH.fire=false;if(k==='jump')TOUCH.hold=false;if(k==='crank')TOUCH.crank=false;};
     b.addEventListener('touchend',up,{passive:false});b.addEventListener('touchcancel',up,{passive:false});});
   joy.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];TOUCH.joyId=t.identifier;TOUCH.jx=t.clientX;TOUCH.jy=t.clientY;
-    jb.style.display='block';jb.style.left=t.clientX+'px';jb.style.top=t.clientY+'px';jk.style.transform='translate(0,0)';},{passive:false});
+    const jr=joy.getBoundingClientRect();TOUCH.jox=jr.left;TOUCH.joy0=jr.top;jb.classList.remove('idle');jb.style.display='block';jb.style.left=(t.clientX-jr.left)+'px';jb.style.top=(t.clientY-jr.top)+'px';jk.style.transform='translate(0,0)';},{passive:false});
   T.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier!==TOUCH.joyId)TOUCH.looks[t.identifier]=[t.clientX,t.clientY];}},{passive:false});
   T.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
-    if(t.identifier===TOUCH.joyId){let dx=t.clientX-TOUCH.jx,dy=t.clientY-TOUCH.jy;const l=Math.hypot(dx,dy),R=55;if(l>R){dx*=R/l;dy*=R/l;}
+    if(t.identifier===TOUCH.joyId){let dx=t.clientX-TOUCH.jx,dy=t.clientY-TOUCH.jy;const l=Math.hypot(dx,dy),R=55;if(l>R){const ov=l-R;dx*=R/l;dy*=R/l;if(ov>14){TOUCH.jx+=dx/R*(ov-14);TOUCH.jy+=dy/R*(ov-14);jb.style.left=(TOUCH.jx-TOUCH.jox)+'px';jb.style.top=(TOUCH.jy-TOUCH.joy0)+'px';}}
       jk.style.transform=`translate(${dx}px,${dy}px)`;TOUCH.mx=dx/R;TOUCH.mz=-dy/R;}
     else if(TOUCH.looks[t.identifier]){const L0=TOUCH.looks[t.identifier];const dx=t.clientX-L0[0],dy=t.clientY-L0[1];TOUCH.looks[t.identifier]=[t.clientX,t.clientY];
       if(state==='play'&&!paused&&!reading){const s=settings.sens*.0011;P.yaw-=dx*s;P.pitch=clamp(P.pitch-dy*s,-1.45,1.45);}}}},{passive:false});
@@ -6931,7 +6931,7 @@ const _l=X.lights;X.lights=function(pl,plc,eye,reg){_l&&_l(pl,plc,eye,reg);if(st
 
 </script>
 <script>
-window.__BUILD={"v": "2.3", "id": "2026122302", "n": [["Telefon düzeni yenilendi: ekranda yalnızca lazım olan tuşlar var, gerisi çantada.", "New phone layout: only the buttons you need, the rest are in the bag."], ["Arabadan ve saklandığın yerden çıkmak için büyük bir çıkış tuşu geldi.", "A big exit button for the car and hiding places."], ["Arabada görünür direksiyon ve Dean'in elleri.", "A visible steering wheel and Dean's hands in the car."], ["Arabanın farları artık yolu gerçekten aydınlatıyor.", "The car headlights now really light the road."], ["Oyun daha akıcı: görünmeyen yerler çizilmiyor.", "Smoother game: places you cannot see are not drawn."]]};
+window.__BUILD={"v": "2.4", "id": "2026122303", "n": [["Telefonda yürüme çubuğu artık tam parmağının altında.", "On phones the walking stick is now right under your finger."], ["1987 kapısı: kuru bir evden çıkınca birkaç saniyeliğine o güne dönebilirsin.", "The 1987 door: step out of a dry house and you may see that day for a few seconds."], ["Altı yeni olay: çalan telefon, koltukta oturan, meydandaki kalabalık ve fazlası.", "Six new events: a ringing phone, someone in the armchair, the crowd and more."], ["Uzun notlar telefonda kaydırılabiliyor, tuşlar yazının üstüne binmiyor.", "Long notes scroll on phones and buttons no longer cover the text."]]};
 // ===== ext21: güncelleme ekranı + bilgisayara yükleme =====
 (function(){
 const X=window.EXT,B=window.__BUILD,L2=(a,b)=>settings.lang==='en'?b:a;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
@@ -6980,6 +6980,71 @@ const _e=window.exitHide;window.exitHide=exitHide=function(){const s=P.hidden;_e
 // bilgisayarda: hareket tuşuna basılı tutmak da çıkarır (0,6 sn)
 const _lr=window.lightRig;window.lightRig=lightRig=function(){if(state==='play'&&P.hidden&&P.hidden.car&&EXT.carLights)return[['fener',1.2]];return _lr.apply(this,arguments);};
 let hold=0;setInterval(()=>{try{if(!P.hidden||paused||reading||state!=='play'||TOUCH.on){hold=0;return;}const M=settings.keys;if(K[M.fwd]||K[M.back]||K[M.left]||K[M.right]){hold+=.1;if(hold>=.6){hold=0;last=performance.now();exitHide();}}else hold=0;}catch(e){}},100);
+})();
+
+</script>
+<script>
+// ===== ext23: yeni olaylar + telefon düzeltmeleri =====
+(function(){
+const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a,Y=(window.__Y87||[]).filter(o=>o.frozen);
+const inH=h=>P.x>h.x0&&P.x<h.x1&&P.z>h.z0&&P.z<h.z1&&Math.abs(P.y-(h.B||0))<2.5;
+const dist=(x,z)=>Math.hypot(P.x-x,P.z-z);
+const BK=['remy','c21','c23'];
+function person(i,x,y,z,yaw,o){o=o||{};if(window.FBXG&&FBXG.on){const k=BK[i%3];if(FBXG.GB[k]){FBXG.draw(k,x,y,z,yaw,Object.assign({h:[1.76,1.66,1.8][i%3],fk:'ev'+i,pose:'stand',amp:0},o));return;}}try{MDL.human(x,y,z,yaw,{});}catch(e){}}
+const fix=()=>{window.__vm=null;bindMesh(CUBE);MDL.rc();};
+/* ---------- 1) 1987 KAPISI: kuru evden çıkınca birkaç saniyeliğine o gün ---------- */
+let D8=null,d8cd=0,was=null;const _dl=window.dayLight;window.dayLight=dayLight=function(){return D8?D8.k:_dl.apply(this,arguments);};
+function day87(o){const h=o.h,d=h.doorOut,dx=d[0]-h.cx,dz=d[1]-h.cz,l=Math.hypot(dx,dz)||1,f=[dx/l,dz/l],s=[-f[1],f[0]];const L=[];const N=TOUCH.on?5:8;
+ for(let i=0;i<N;i++){for(let k=0;k<40;k++){const a=4+Math.random()*(8+k*.15),g=(i/(N-1)-.5)*2.4+(Math.random()-.5)*(.4+k*.05),x=d[0]+(f[0]*Math.cos(g)+s[0]*Math.sin(g))*a,z=d[1]+(f[1]*Math.cos(g)+s[1]*Math.sin(g))*a,y=terrain(x,z);if((window.SHADOW&&SHADOW.blocked(x-P.x,z-P.z))||y<-.45||(window.__free&&!__free(x,z,y))||L.some(q=>Math.hypot(q.x-x,q.z-z)<1.3))continue;L.push({x,z,y,yaw:Math.random()*6.28,w:i%2===0,ph:Math.random()*6,s:.9+Math.random()*.4});break;}}
+ D8={t:0,k:.95,L,d:{}};try{SND.musicbox(0);for(let i=0;i<9;i++)setTimeout(()=>{if(D8)tone(2300+Math.random()*1500,.09,.035,'sine',3200+Math.random()*900,p3(Math.random()*8-4,Math.random()*8-4));},i*480);}catch(e){}}
+function d8U(dt){const e=D8;e.t+=dt;const t=e.t;for(const q of E)if(q.state!=='dead')q.frz=Math.max(q.frz||0,.5);
+ if(t<5.4)for(const q of e.L){if(!q.w)continue;const x=q.x+Math.sin(q.yaw)*q.s*dt,z=q.z+Math.cos(q.yaw)*q.s*dt,y=terrain(x,z);if(y<-.45||(window.__free&&!__free(x,z,y))){q.yaw+=2.4;continue;}q.x=x;q.z=z;q.y=y;q.ph+=dt*6*q.s;}
+ if(t>1&&!e.d.a){e.d.a=1;say(L2('Güneş... Bu 1987. Hepsi burada.','Sunlight... This is 1987. They are all here.'),4);}
+ if(t>5.4&&!e.d.b){e.d.b=1;try{X.dbg16&&0;tone(196,3,.3,'sine');tone(392,2.4,.16,'sine');tone(588,2,.08,'sine');}catch(_){}}
+ if(t>8.2){D8=null;d8cd=170;try{SND.stinger();noiseHit(1.4,160,.7,.5,'lowpass',0);}catch(_){}S.camShake=.5;P.flick=.6;$('flashW').style.transition='none';$('flashW').style.background='#000';$('flashW').style.opacity=1;setTimeout(()=>{$('flashW').style.transition='opacity 1.2s';$('flashW').style.opacity=0;setTimeout(()=>$('flashW').style.background='',1300);},160);}}
+const _de=window.drawEnemy;window.drawEnemy=drawEnemy=function(e){if(D8)return;return _de.apply(this,arguments);};
+/* ---------- 2) çalan telefon ---------- */
+const LN=[[['"Dean? Yemek hazır. Seni bekliyoruz."','"Dean? Dinner is ready. We are waiting for you."'],['"Sandalyeni çektik."','"We pulled out your chair."']],[['(Çocuk sesi) "Işık yanınca pencereye gel."','(A child) "Come to the window when the light comes on."'],['"Biz hep oradayız."','"We are always there."']],[['"...üç yüz on, üç yüz on bir, üç yüz on iki..."','"...three hundred ten, three hundred eleven, three hundred twelve..."'],['"...ve sen."','"...and you."']],[['(Kendi sesin) "Sakın bu telefonu açma."','(Your own voice) "Do not pick up this phone."'],['(Hat kesildi.)','(The line went dead.)']]];
+let ring=null,lnI=0;for(const o of Y){if(!o.chair)continue;const s=o.chair[0]>o.x?-1:1;o.ph=[o.chair[0]+s*.78,o.B,o.chair[2]+.1];
+ addInt({x:o.ph[0]+s*.2,y:o.B,z:o.ph[2]+.35,get label(){return L2('Telefonu aç','Answer the phone');},can:()=>state==='play'&&ring&&ring.o===o,act:()=>{ring=null;try{noiseHit(.08,1800,.6,.3);noiseHit(5,1700,.7,.035,'bandpass',0);}catch(e){}const l=LN[lnI++%LN.length];l.forEach(q=>say(L2(q[0],q[1]),4.2,L2('Telefon','Phone')));setTimeout(()=>{if(state==='play'){try{SND.whisper();}catch(e){}P.san=Math.max(0,(P.san??100)-6);}},7600);}});}
+/* ---------- olay listesi ---------- */
+const LT={};let cur=null,next=55+Math.random()*30,bag=[];const house=()=>Y.find(o=>inH(o.h));const out=()=>!HOUSES.some(h=>inH(h));
+const EV={
+ phone:{can:()=>{const o=Y.filter(o=>o.ph&&dist(o.x,o.z)<45).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return o||null;},start(o){ring={o,n:0};return{o,rt:0};},tick(c,dt){if(!ring)return true;c.rt-=dt;if(c.rt<=0){c.rt=3.6;ring.n++;if(ring.n>12){ring=null;return true;}for(let k=0;k<16;k++)try{tone(k%2?1320:1090,.055,.16,'triangle',null,p3(c.o.ph[0]-P.x,c.o.ph[2]-P.z),k*.06);}catch(e){}if(ring.n===1)pickMsg(L2('Yakındaki evde bir telefon çalıyor','A phone is ringing in a house nearby'));}return false;}},
+ sitter:{can:()=>{const o=house();return o&&o.chair&&dist(o.chair[0],o.chair[2])>1.9?o:null;},start(o){o.out=1;try{noiseHit(.5,900,.8,.25);SND.breath();}catch(e){}P.flick=Math.max(P.flick||0,1.6);return{o,t:0};},tick(c,dt){c.t+=dt;if(c.t>2.1&&!c.on){c.on=1;c.o.out=0;c.o.tvOn=1;c.o.on=0;try{SND.stinger();}catch(e){}}if(c.on&&(c.t>6.4||dist(c.o.chair[0],c.o.chair[2])<1.5||!inH(c.o.h))){c.o.tvOn=0;P.flick=.5;return true;}return false;},
+  draw(c){if(c.on)person(0,c.o.chair[0],c.o.B+.02,c.o.chair[2]-.12,Math.PI+(c.t>4.4?Math.min(1,(c.t-4.4)*1.2)*.0:0),{pose:'sit',h:1.74,tint:[.45,.47,.5],look:c.t>4.2?1.1:0});}},
+ crowd:{can:()=>out()&&!TOUCH.busy,start(){const f=[Math.sin(P.yaw),Math.cos(P.yaw)],L=[],N=TOUCH.on?6:11;for(let i=0;i<N;i++)for(let k=0;k<8;k++){const a=13+Math.random()*7,b=(i/(N-1)-.5)*17+(Math.random()-.5)*1.4,x=P.x+f[0]*a-f[1]*b,z=P.z+f[1]*a+f[0]*b;if(Math.hypot(x,z)>98)continue;const y=terrain(x,z);if(y<-.5||(window.__free&&!__free(x,z,y)))continue;L.push([x,y,z,Math.atan2(MOSQUE.cx-x,MOSQUE.cz-z)]);break;}try{SND.whisper();}catch(e){}return{L,t:0};},
+  tick(c,dt){if(c.L.length<3)return true;c.t+=dt;c.turn=c.t>6?Math.min(1,(c.t-6)*1.5):0;if(c.t>5.9&&!c.s){c.s=1;try{SND.stinger();}catch(e){}}if(c.t>9.5||c.L.some(q=>dist(q[0],q[2])<7)){P.flick=.8;try{noiseHit(.7,240,.7,.4,'lowpass');}catch(e){}if(!c.said){c.said=1;say(L2('Az önce orada duruyorlardı.','They were standing right there.'),3.5);}return true;}return false;},
+  draw(c){c.L.forEach((q,i)=>{const a=Math.atan2(P.x-q[0],P.z-q[2]);let d=Math.atan2(Math.sin(a-q[3]),Math.cos(a-q[3]));person(i,q[0],q[1],q[2],q[3]+d*c.turn,{tint:[.42,.46,.54],spec:.05});});}},
+ ball:{can:()=>out(),start(){const f=[Math.sin(P.yaw),Math.cos(P.yaw)],x=P.x+f[0]*13+f[1]*3,z=P.z+f[1]*13-f[0]*3;try{SND.giggle(.9,p3(x-P.x,z-P.z));}catch(e){}return{x,z,t:0,r:0,tx:P.x+f[0]*2,tz:P.z+f[1]*2};},
+  tick(c,dt){c.t+=dt;const dx=c.tx-c.x,dz=c.tz-c.z,l=Math.hypot(dx,dz),v=Math.min(4.2,l*1.1);if(l>.15){c.x+=dx/l*v*dt;c.z+=dz/l*v*dt;c.r+=v*dt/.14;c.yaw=Math.atan2(dx,dz);}c.b=(c.b||0)-dt;if(c.b<=0&&v>.6){c.b=.5/Math.max(.6,v/2);try{noiseHit(.06,210,1,.22,'lowpass',p3(c.x-P.x,c.z-P.z));}catch(e){}}if(c.t>8&&!c.s){c.s=1;try{SND.giggle(.8,p3(-Math.sin(P.yaw)*3,-Math.cos(P.yaw)*3));}catch(e){}say(L2('Bu Ellie\'nin topu...','This is Ellie\'s ball...'),3);}return c.t>22||(c.t>10&&dist(c.x,c.z)>14);},
+  draw(c){const y=groundAt(c.x,c.z,P.y+1)+.14;MDL.begin(.5);const F=MDL.frame(c.x,y,c.z,c.yaw||0,1,c.r%6.283);MDL.ell(F,[0,0,0],.28,.28,.28,[.62,.07,.05],.925);MDL.ell(F,[0,0,0],.284,.06,.284,[.85,.8,.66],.925);MDL.end();}},
+ car:{can:()=>P.z<-52&&P.z>-104&&Math.abs(P.x)<26&&X.arrival&&!X.arrival.on,start(){return{z:-34,t:0};},tick(c,dt){c.t+=dt;c.z-=11*dt;c.n=(c.n||0)-dt;const d=dist(1.7,c.z);if(c.n<=0){c.n=.28;try{noiseHit(.36,110,.9,.5*Math.max(0,1-d/45),'lowpass',p3(1.7-P.x,c.z-P.z));tone(62,.34,.18*Math.max(0,1-d/45),'sawtooth',58,p3(1.7-P.x,c.z-P.z));}catch(e){}}if(d<9&&!c.s){c.s=1;say(L2('O benim arabamdı. Direksiyonda kimse yoktu.','That was my car. There was nobody at the wheel.'),4.5);}if(c.z<-190)return true;return false;},
+  draw(c){MDL.wagon(1.7,terrain(1.7,c.z),c.z,Math.PI,{lights:1});}},
+ steps:{can:()=>{const h=HOUSES.find(h=>!h.ruin&&inH(h));return h||null;},start(h){return{h,t:0,i:0};},tick(c,dt){c.t+=dt;const h=c.h;if(c.i<16&&c.t>c.i*.52){const k=c.i/15,x=h.x0+(h.x1-h.x0)*(k<.5?k*2:2-k*2),z=h.cz+(k<.5?-1:1);c.i++;try{noiseHit(.13,150,.9,.75,'lowpass',p3(x-P.x,z-P.z));noiseHit(.07,900,.8,.12,'bandpass',p3(x-P.x,z-P.z));}catch(e){}if(c.i===2)say(L2('Çatıda biri yürüyor.','Someone is walking on the roof.'),3);}if(c.i>=16&&c.t>10&&!c.s){c.s=1;try{SND.knock(1.2);}catch(e){}S.camShake=.35;P.flick=.5;}return c.t>11;}}
+};
+X.ev23={EV,run(k){const e=EV[k],a=e.can();if(!a)return'yok';cur={k,c:e.start(a)};return'ok';},day87:i=>day87(Y[i||0]),get cur(){return cur;},get D8(){return D8;},Y,set next(v){next=v;}};
+const _li=X.lights;X.lights=function(pl,plc,eye,reg){_li&&_li(pl,plc,eye,reg);try{if(cur&&cur.k==='car'&&reg==='world'){const c=cur.c;pl[12]=1.7;pl[13]=terrain(1.7,c.z-6)+1.1;pl[14]=c.z-6;pl[15]=4;plc[9]=1;plc[10]=.92;plc[11]=.75;}}catch(e){}};
+const calm=()=>state==='play'&&!paused&&!reading&&!choosing&&!KB&&!P.hidden&&!BOSS&&S&&S.m>=0&&regionOf(P.x)==='world'&&!(X.arrival&&X.arrival.on)&&!(X.ev947&&X.ev947())&&!(S.g&&['hide','final'].includes(S.g.tp))&&S.m!==12&&!E.some(e=>e.state!=='dead'&&e.aggro&&dist(e.x,e.z)<18);
+const _u=X.update;X.update=function(dt){const r=_u&&_u.apply(this,arguments);try{
+  if(state!=='play'){cur=null;ring=null;D8=null;return r;}
+  if(D8)d8U(dt);d8cd-=dt;const o=house();if(was&&!o&&!D8&&d8cd<=0&&calm()&&was.seen>4&&!was.d87&&was.h.doorOut&&dist(was.h.doorOut[0],was.h.doorOut[1])<3){was.d87=1;if(cur&&cur.k==='phone')ring=null;cur=null;day87(was);}was=o||null;
+  if(cur){let end=true;try{end=EV[cur.k].tick(cur.c,dt);}catch(e){console.warn(e);}if(end){cur=null;next=TOUCH.on?85:75;next+=Math.random()*55;}return r;}
+  if(D8||!calm())return r;next-=dt;if(next>0)return r;if(!bag.length)bag=Object.keys(EV).sort(()=>Math.random()-.5);
+  for(let i=0;i<bag.length;i++){if(performance.now()-(LT[bag[i]]||-1e9)<260000)continue;const a=EV[bag[i]].can();if(a){LT[bag[i]]=performance.now();const k=bag.splice(i,1)[0];cur={k,c:EV[k].start(a)};return r;}}bag=[];next=15;}catch(e){if(!X.__e23){X.__e23=e.message;console.warn('ext23',e);}}return r;};
+const _r=X.render;X.render=function(){_r&&_r.apply(this,arguments);if(state!=='play')return;try{
+ for(const o of Y){if(!o.ph||dist(o.ph[0],o.ph[2])>16)continue;const F=MDL.frame(o.ph[0],o.ph[1],o.ph[2],0,1);MDL.begin(.3);const R=MDL.rbx,sh=ring&&ring.o===o&&(time*1.0%3.6)<1?Math.sin(time*90)*.004:0;R(F,[0,.53,0],.36,.03,.36,[.28,.18,.1],MDL.BEVW);for(const a of[-.14,.14])for(const b of[-.14,.14])R(F,[a,.26,b],.03,.52,.03,[.22,.14,.08],MDL.BEVW);
+  R(F,[0,.585,0],.2,.07,.18,[.05,.045,.045]);MDL.ell(F,[0,.63,.03],.12,.03,.12,[.62,.6,.54],.845);MDL.ell(F,[0,.642,.03],.05,.02,.05,[.05,.05,.05],.845);R(F,[sh,.68+Math.abs(sh),-.05],.24,.035,.045,[.05,.045,.045]);for(const s of[-1,1])MDL.ell(F,[s*.11+sh,.665,-.05],.06,.05,.06,[.05,.045,.045],.845);MDL.end();}
+ if(cur&&EV[cur.k].draw)EV[cur.k].draw(cur.c);
+ if(D8){const t=D8.t;D8.L.forEach((q,i)=>{const a=Math.atan2(P.x-q.x,P.z-q.z),u=t>5.6?Math.min(1,(t-5.6)*2.2):0,d=Math.atan2(Math.sin(a-q.yaw),Math.cos(a-q.yaw));person(i,q.x,q.y,q.z,q.yaw+d*u,{amp:q.w&&t<5.4?.6:0,ph:q.ph,talk:!q.w&&t<5.4});});}
+ fix();}catch(e){if(!X.__e23r){X.__e23r=e.message;console.warn('ext23 çizim',e);}}};
+/* ---------- telefon: yazılardaki klavye tuşları, not kaydırma ---------- */
+const strip=t=>typeof t!=='string'||!TOUCH.on?t:t.replace(/\s*\((?:[A-Z]|BOŞLUK|SPACE|\d)\)/g,'').replace(/E'(?:ye|ya) bas/g,'KULLAN\'a bas').replace(/press E\b/gi,'press USE').replace(/ · (?:[A-Z]|BOŞLUK|SPACE): [^·]+/g,'');
+for(const k of['pickMsg','hint'])try{const f=window[k];const w=function(t){const a=[...arguments];try{a[0]=strip(T(t));}catch(e){}return f.apply(this,a);};window[k]=w;if(k==='pickMsg')pickMsg=w;else hint=w;}catch(e){}
+X.strip=strip;const n=$('note');let my=0,mv=false;n.addEventListener('touchstart',e=>{my=e.touches[0].clientY;mv=false;},{passive:true});n.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-my)>8)mv=true;},{passive:true});n.addEventListener('touchend',e=>{if(mv){e.stopImmediatePropagation();}},{capture:true});
+const css=document.createElement('style');css.textContent='body.touch.reads #touch{display:none!important}body.touch #note{overflow:hidden}body.touch #paper{max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:14px!important;line-height:1.45;padding:16px 20px!important;box-sizing:border-box}body.touch #hint{display:block!important;white-space:normal;width:42%;left:42%;bottom:60px!important;font-size:12.5px;color:#d8cba8;text-shadow:0 1px 3px #000}body.touch.mhid #hint{display:none!important}body.touch #settings .small{display:none}#joy{width:47%!important;height:76%!important}body.touch #joyB.idle{display:block!important;opacity:.38}';document.head.appendChild(css);
+// çubuk boştayken soluk dursun ki yeri belli olsun
+setInterval(()=>{try{document.body.classList.toggle('reads',!!reading);if(!TOUCH.on)return;const j=$('joy'),b=$('joyB');const idle=TOUCH.joyId===null&&state==='play'&&!P.hidden;if(idle&&!b.classList.contains('idle')){const r=j.getBoundingClientRect();b.style.left='112px';b.style.top=(r.height-98)+'px';$('joyK').style.transform='translate(0,0)';}b.classList.toggle('idle',idle);}catch(e){}},120);
 })();
 
 </script>
