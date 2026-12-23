@@ -41,6 +41,9 @@ Now the lake has been drained. You are Dean Walker, a journalist, and your grand
 - **The bell at 9:47.** When it rings, every house lights up. Stay away from the windows.
 - **The search team's camp.** Four people came before you. Read what they left behind.
 - **A long story in 10 chapters.** Diaries, tapes, old Polaroids and phone calls from a number you do not know.
+- **Places that wake up when you get close.** A diner, a fairground, a drive-in, a cornfield, a bell tower and a clothing store with too many mannequins.
+- **An evidence board.** Connect what you find and work out what happened that night. Your choices end up on the front page.
+- **Tools with a price.** Drive your car, fire a flare or read hidden writing with a purple light. The engine wakes everything.
 - **3D sound.** Wear headphones and you will hear which side the footsteps come from.
 - **Scarce supplies.** Search the houses and the bags the search party left behind.
 - **Find your way.** A compass and a marker show where to go. You can turn the marker off.
