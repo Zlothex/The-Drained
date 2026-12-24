@@ -536,8 +536,6 @@ else{
 <div class="screen" id="settings">
   <h2>AYARLAR</h2>
   <button class="mi" data-a="gfx" id="sGfx"></button>
-  <button class="mi" data-a="streamer" id="sStr"></button>
-  <div class="small">Yayıncı düzeni: sağ altta yüz kameran için boş alan ve sağ üstte korku ölçer (BPM).</div>
   <button class="mi" data-a="voice" id="sVoice"></button>
   <div class="small">Seslendirme: "ses" klasörüne kaydettiğin mp3 dosyaları altyazılarla birlikte çalınır (seslendirme-listesi.txt).</div>
   <button class="mi" data-a="vm">Genel Ses</button>
@@ -2385,12 +2383,12 @@ function showScreen(id){document.querySelectorAll('.screen').forEach(s=>{s.class
 let prevScreen=['title'];
 function applyAudio(){if(!AC)return;MASTER.gain.value=settings.vm;MG.gain.value=.85*settings.vs;if(MUSG)MUSG.gain.value=settings.vmu*.7;}
 function refreshSettings(){const on=v=>T(v?'Açık':'Kapalı');const q=sel=>document.querySelector(sel);
-  $('sGfx').textContent=T('Grafik')+': '+T(['Düşük','Orta','Yüksek'][settings.gfx]);$('sStr').textContent=T('Yayıncı Düzeni')+': '+on(settings.streamer);
+  $('sGfx').textContent=T('Grafik')+': '+T(['Düşük','Orta','Yüksek'][settings.gfx]);
   $('sVoice').textContent=T('Seslendirme')+': '+on(settings.voice);$('sensV').textContent=T('Hassasiyet')+': '+settings.sens;
   q('[data-a=vm]').textContent=T('Genel Ses')+': '+PCT(settings.vm);q('[data-a=vmu]').textContent=T('Müzik')+': '+PCT(settings.vmu);q('[data-a=vs]').textContent=T('Efektler')+': '+PCT(settings.vs);
   q('[data-a=fov]').textContent=T('Görüş Açısı')+': '+settings.fov+'°';q('[data-a=subsz]').textContent=T('Altyazı')+': '+T(['Küçük','Orta','Büyük'][settings.sub]);q('[data-a=bri]').textContent=T('Parlaklık')+': '+PCT(settings.bri);
   
-  document.body.classList.toggle('streamer',settings.streamer);$('grain').style.display=settings.gfx===0?'none':'block';
+  settings.streamer=false;settings.stream2=0;settings.mic=0;$('grain').style.display=settings.gfx===0?'none':'block';
   document.body.classList.remove('sub0','sub1','sub2');document.body.classList.add('sub'+settings.sub);}
 function refreshTapes(){$('tapeCount').textContent=T(`Bulunan: ${TAPE_FOUND.length}/${TAPES.length}`+(EGG_FOUND?' · Gizli dost bulundu ★':''));const L2=$('tapeList');L2.innerHTML='';
   TAPES.forEach(t=>{const b=document.createElement('button');b.className='mi';const has=TAPE_FOUND.includes(t.id);b.textContent=has?T(t.t).split(' — ')[0]+(LANG==='en'?' · Listen':' · Dinle'):(LANG==='en'?'??? (not found)':'??? (bulunamadı)');b.disabled=!has;
@@ -2422,7 +2420,6 @@ document.querySelectorAll('.mi').forEach(b=>b.addEventListener('click',()=>{audi
   else if(a==='resume'){togglePause();}
   else if(a==='ch1'){pickChoice(1);}else if(a==='ch2'){pickChoice(2);}
   else if(a==='gfx'){settings.gfx=(settings.gfx+1)%3;saveSettings();refreshSettings();}
-  else if(a==='streamer'){settings.streamer=!settings.streamer;saveSettings();refreshSettings();}
   else if(a==='live'){settings.live=!settings.live;saveSettings();if(settings.live)liveConnect();else liveDisconnect();refreshSettings();}
   else if(a==='voice'){settings.voice=!settings.voice;saveSettings();refreshSettings();}
   else if(a==='sens-'||a==='sens+'){settings.sens=clamp(settings.sens+(a==='sens+'?1:-1),1,15);saveSettings();refreshSettings();}
@@ -5004,9 +5001,9 @@ function filmDraw(){if(!FILM.on)return;const t=FILM.t,si=SCN.findIndex(s=>t>=s[0
 /* ================= MENÜLER, AYARLAR, TUŞLAR ================= */
 function addUI(){const t=$('title');if(t&&!t.__d3){t.__d3=1;const c=$('bCont');const b=document.createElement('button');b.className='mi';b.dataset.x='film';b.textContent=L2('Önceki Günler · Film','The Days Before · Film');const ic=t.querySelector('.ic');if(ic)b.prepend(ic.cloneNode(true));c.after(b);}
  const p=$('pause');if(p&&!p.__d3){p.__d3=1;const r=p.querySelector('[data-x=photo]')||p.querySelector('[data-a=resume]');[['recs','Ses Kayıtları'],['board','Pano']].forEach(([k,n])=>{const b=document.createElement('button');b.className='mi';b.dataset.x=k;b.textContent=n;r.after(b);});}
- const s=$('settings');if(s&&!s.__d3){s.__d3=1;const a=s.querySelector('#s2_gintro')||s.querySelector('[data-a=gfx]');['cdiff','spdrun','hudm','rumble','stream2'].forEach(k=>{const b=document.createElement('button');b.className='mi';b.dataset.x='s3_'+k;b.id='s3_'+k;a.after(b);});}refreshS3();}
+ const s=$('settings');if(s&&!s.__d3){s.__d3=1;const a=s.querySelector('#s2_gintro')||s.querySelector('[data-a=gfx]');['cdiff','spdrun','hudm','rumble'].forEach(k=>{const b=document.createElement('button');b.className='mi';b.dataset.x='s3_'+k;b.id='s3_'+k;a.after(b);});}refreshS3();}
 function refreshS3(){const on=v=>v?L2('Açık','On'):L2('Kapalı','Off');const st=(k,v)=>{const b=$('s3_'+k);if(b)b.textContent=v;};st('cdiff',L2('Özel zorluk ayarları','Custom difficulty'));st('spdrun',L2('Hız koşusu sayacı','Speedrun timer')+': '+on(settings.spdrun));
- st('hudm','HUD: '+[L2('Tam','Full'),L2('Sade','Minimal'),L2('Sinematik','Cinematic')][settings.hudm||0]);st('rumble',L2('Kol titreşimi','Controller rumble')+': '+on(settings.rumble));st('stream2',L2('Yayıncı modu 2 (korku seviyesi, klip anı, temiz altyazı)','Streamer mode 2 (fear meter, clip moments, clean subs)')+': '+on(settings.stream2));hudMode();}
+ st('hudm','HUD: '+[L2('Tam','Full'),L2('Sade','Minimal'),L2('Sinematik','Cinematic')][settings.hudm||0]);st('rumble',L2('Kol titreşimi','Controller rumble')+': '+on(settings.rumble));hudMode();}
 const _rs3=window.refreshSettings;if(typeof _rs3==='function')window.refreshSettings=function(){const r=_rs3.apply(this,arguments);try{refreshS3();}catch(e){}return r;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
  if(a==='film')startFilm();else if(a==='recnow'){if(paused)togglePause();setTimeout(doRecord,200);}else if(a==='recs')openRecs();else if(a==='board')openBoard();
@@ -6280,7 +6277,7 @@ function restructure(){const t=$('title');if(!t)return;const xg=EX.querySelector
 const css2=document.createElement('style');css2.textContent=`#settings .sgrp{margin:6px 0 4px;width:min(720px,92vw)}#settings .sgrp h3{margin:10px 0 6px;font:12px Georgia,serif;letter-spacing:4px;color:#c9a86a;border-bottom:1px solid #3a3226;padding-bottom:4px;text-align:left}
 #settings .sg{display:grid;grid-template-columns:1fr 1fr;gap:6px}#settings .sg .mi{width:100%;margin:0}#settings{overflow-y:auto}`;document.head.appendChild(css2);
 const GR=[['GÖRÜNTÜ','DISPLAY',['gq','shd','nav','res','dark','fx','bri','fov','season']],['SES','AUDIO',['vm','vmu','vs','s3d']],['KONTROLLER','CONTROLS',['ctl','keys','sens-','sens+','s3_rumble','fs','lang']],
- ['ERİŞİLEBİLİRLİK','ACCESSIBILITY',['subsz','/Altyazı arka|Subtitle back/','s2_cb','s2_big','s2_onehand','/Işık hassas|hotosens|Light sens/','s3_hudm']],['OYUN','GAME',['s3_cdiff','streamer','/yedekle|Back up/','/Yedeği yükle|Restore/']]];
+ ['ERİŞİLEBİLİRLİK','ACCESSIBILITY',['subsz','/Altyazı arka|Subtitle back/','s2_cb','s2_big','s2_onehand','/Işık hassas|hotosens|Light sens/','s3_hudm']],['OYUN','GAME',['s3_cdiff','/yedekle|Back up/','/Yedeği yükle|Restore/']]];
 const HIDE=['gfx','s2_gintro','s3_stream2','s3_spdrun','code','voice'];
 function tidySettings(){const st=$('settings');if(!st)return;st.querySelectorAll('*').forEach(e=>{if(e.children.length===0&&e.tagName!=='BUTTON'&&/Seslendirme:|Voice-over|mp3/i.test(e.textContent))e.style.display='none';});const bs=[...st.querySelectorAll('button')];const key=b=>b.dataset.a||b.dataset.x||'';
  bs.forEach(b=>{if(HIDE.includes(key(b)))b.style.display='none';});
@@ -7211,7 +7208,7 @@ const _l=X.lights;X.lights=function(pl,plc,eye,reg){_l&&_l(pl,plc,eye,reg);if(st
 
 </script>
 <script>
-window.__BUILD={"v": "4.4", "id": "2026122405", "n": [["Telefonda eline aldığın eski fotoğrafı artık \"Fotoğrafı bırak\" tuşuyla bırakabilirsin.", "On phones you can now put the old photo away with a button."], ["Oyun internetsiz de açılıyor: bir kez internetle aç, sonra çevrimdışı oyna.", "The game now works offline: open it once online, then play without internet."], ["Telefonda görüntü daha net. Telefon rahat kaldırıyorsa ayrıntı ve gölge kendiliğinden artar.", "Sharper picture on phones. Detail and shadows go up by themselves if your phone can handle it."], ["Çam ağaçları, saman balyaları, Sam ve direksiyondaki eller yenilendi.", "New pine trees, hay bales, Sam and hands on the steering wheel."], ["Eşyalar ekranı baştan yapıldı: her eşyayı çevirip arkasındaki notu okuyabilirsin.", "The Items screen was rebuilt: turn each item and read the note on its back."], ["Ayarlar ve menülerdeki dev simgeler, üst üste binen yazılar ve Türkçe kalan yerler düzeltildi.", "Fixed giant icons, overlapping text and leftover Turkish in the menus."]]};
+window.__BUILD={"v": "4.4.1", "id": "2026122406", "n": [["Yayıncı Düzeni ve mikrofonla duyulma kaldırıldı, ayarlar sadeleşti.", "Streamer Layout and the microphone option were removed for simpler settings."], ["Telefonda eline aldığın eski fotoğrafı artık \"Fotoğrafı bırak\" tuşuyla bırakabilirsin.", "On phones you can now put the old photo away with a button."], ["Oyun internetsiz de açılıyor: bir kez internetle aç, sonra çevrimdışı oyna.", "The game now works offline: open it once online, then play without internet."], ["Telefonda görüntü daha net. Telefon rahat kaldırıyorsa ayrıntı ve gölge kendiliğinden artar.", "Sharper picture on phones. Detail and shadows go up by themselves if your phone can handle it."], ["Çam ağaçları, saman balyaları, Sam ve direksiyondaki eller yenilendi.", "New pine trees, hay bales, Sam and hands on the steering wheel."], ["Eşyalar ekranı baştan yapıldı: her eşyayı çevirip arkasındaki notu okuyabilirsin.", "The Items screen was rebuilt: turn each item and read the note on its back."]]};
 // ===== ext21: güncelleme ekranı + bilgisayara yükleme =====
 (function(){
 const X=window.EXT,B=window.__BUILD,L2=window.__L2;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
@@ -7812,9 +7809,6 @@ UPD.push(dt=>{if(!CR)return;if(!inCar()){if(v||en){v=0;eng(false);X.carSpd=0;}if
 let CLT=null;DRW.push(()=>{if(inCar()&&CLT&&X.carLights){K.addLight(...CLT);const s=Math.sin(CR.yaw),c=Math.cos(CR.yaw);K.addLight(CR.x+s*15,terrain(CR.x+s*15,CR.z+c*15)+1.6,CR.z+c*15,5,[1,.93,.75]);}});
 const K2=k=>!!window.__K&&!!__K[k];
 /* ---------- 12) MİKROFON ---------- */
-let mic=null,mv=0;const mI=document.createElement('div');mI.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);z-index:20;display:none;pointer-events:none';mI.innerHTML='<i style="display:block;height:100%;width:0;background:#e0b46a;border-radius:3px"></i>';document.body.appendChild(mI);
-X.micOn=async()=>{if(mic)return true;try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});audioInit();const a=AC.createAnalyser();a.fftSize=512;AC.createMediaStreamSource(s).connect(a);mic={s,a,d:new Uint8Array(512)};return true;}catch(e){return false;}};X.micOff=()=>{if(!mic)return;mic.s.getTracks().forEach(t=>t.stop());mic=null;mI.style.display='none';};
-let mcd=0;UPD.push(dt=>{if(settings.mic&&!mic&&!X.__mt){X.__mt=1;X.micOn();}if(!mic)return;mic.a.getByteTimeDomainData(mic.d);let q=0;for(const b of mic.d)q+=(b-128)*(b-128);const r=Math.sqrt(q/512)/128;mv+=(r-mv)*.3;mI.style.display='block';mI.firstChild.style.width=Math.min(100,mv*420)+'%';mI.firstChild.style.background=mv>.11?'#e14a44':'#e0b46a';mcd-=dt;if(mv>.11&&mcd<=0){mcd=1.2;makeNoise(10+mv*110);if(!X.__mh){X.__mh=1;pickMsg(L2('Sesini duydular!','They heard you!'));}}});
 /* ---------- 23) KALP TİTREŞİMİ ---------- */
 let hb=0;UPD.push(dt=>{if(!TOUCH.on||settings.kalp===0||!navigator.vibrate)return;hb-=dt;if(hb>0)return;let n=99;for(const e of E)if(e.state!=='dead'&&regionOf(e.x)===regionOf(P.x))n=Math.min(n,dist(e.x,e.z));if(BOSS)n=Math.min(n,dist(BOSS.x,BOSS.z));if(UA&&UA.vis)n=Math.min(n,dist(UA.x,UA.z));if(n>17){hb=.5;return;}const k=1-n/17;hb=1.25-.72*k;try{navigator.vibrate([18+28*k,95,24+40*k]);}catch(e){}});
 /* ---------- tuşlar ---------- */
@@ -7881,7 +7875,6 @@ const _en=window.ending;window.ending=ending=function(){const r=_en.apply(this,a
 /* ---------- menüler ve ayarlar ---------- */
 setInterval(()=>{try{const p=document.getElementById('pause');if(p&&!p.__pano){const ms=[...p.querySelectorAll('button')].find(b=>/^(Anılar|Memories)$/.test(b.textContent.trim()));if(ms){p.__pano=1;const b=document.createElement('button');b.className='mi';b.textContent=L2('Delil Panosu','Evidence Board');b.addEventListener('click',e=>{e.stopPropagation();open();});ms.before(b);}}
  const s=document.getElementById('settings');if(s&&!s.__x29){const f=s.querySelector('button');if(!f)return;s.__x29=1;const add=(lab,get,set)=>{const b=document.createElement('button');b.className='mi';const l=()=>b.textContent=L2(...lab)+get();l();b.addEventListener('click',async e=>{e.stopPropagation();await set(b);try{saveSettings();}catch(_){}l();});s.insertBefore(b,f);setInterval(l,2500);};const oo=v=>v?L2('Açık','On'):L2('Kapalı','Off');
-  add(['Mikrofonla duyulma: ','Creatures hear your mic: '],()=>oo(settings.mic),async()=>{if(settings.mic){settings.mic=0;X.micOff();}else{const ok=await X.micOn();settings.mic=ok?1:0;if(!ok)pickMsg(L2('Mikrofon izni verilmedi','Microphone permission was not given'));}});
   if(TOUCH.on&&navigator.vibrate)add(['Kalp titreşimi: ','Heartbeat vibration: '],()=>oo(settings.kalp!==0),()=>{settings.kalp=settings.kalp===0?1:0;});}}catch(e){}},800);
 })();
 
@@ -8279,7 +8272,7 @@ if(X.MB){let n=0,t0=performance.now(),good=0,bad=0,last=null,wait=0;(function lo
 /* bölüm yazısı menünün üstünde kalmasın */
 const ic=p=>"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b9ad92' stroke-width='1.7'%3E"+p+"%3C/svg%3E\")";
 const c=document.createElement('style');c.textContent='body.durdu #chapCard,body.durdu #toast,body.esya #prompt,body.esya #sub,body.esya #compass,body.esya #nav,body.esya #hint{visibility:hidden}#title [data-x=extras]{background-image:'+ic("%3Cpath d='M12 3l2.6 5.8 6.4.7-4.8 4.3 1.4 6.2L12 16.8 6.4 20l1.4-6.2L3 9.5l6.4-.7z'/%3E")+'!important;background-repeat:no-repeat!important;background-position:16px 50%!important}#settings>.small{display:none!important}@media(max-height:520px){#inspO .it{bottom:8px!important;max-width:min(760px,94vw)!important}#inspO .it p{line-height:1.3!important}}#settings .mi .ic,#settings .mi svg{width:20px!important;height:20px!important;flex:none}#settings .sgrp .mi{display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:row}#settings .sgrp .mi[style*=none]{display:none}#settings .sgrp .small{display:block!important;margin:6px auto 0}';document.head.appendChild(c);
-const io=document.getElementById('inspO');setInterval(()=>{const iy=!!io&&io.style.display==='block';document.body.classList.toggle('esya',iy);document.body.classList.toggle('durdu',!!(paused||state==='menu'));const st=document.getElementById('settings');if(!st||!st.classList.contains('on'))return;const v=document.getElementById('sensV'),g=st.querySelector('.sgrp[data-g="2"]'),o=st.querySelector('.sgrp[data-g="4"] .sg');if(v&&g&&v.parentNode!==g)g.appendChild(v);if(o)for(const b of[...st.children])if(b.tagName==='BUTTON'&&/Mikrofonla|hear your mic|Kalp titre|eartbeat/.test(b.textContent))o.appendChild(b);},250);
+const io=document.getElementById('inspO');setInterval(()=>{const iy=!!io&&io.style.display==='block';document.body.classList.toggle('esya',iy);document.body.classList.toggle('durdu',!!(paused||state==='menu'));const st=document.getElementById('settings');if(!st||!st.classList.contains('on'))return;const v=document.getElementById('sensV'),g=st.querySelector('.sgrp[data-g="2"]'),o=st.querySelector('.sgrp[data-g="4"] .sg');if(v&&g&&v.parentNode!==g)g.appendChild(v);if(o)for(const b of[...st.children])if(b.tagName==='BUTTON'&&/Kalp titre|eartbeat/.test(b.textContent))o.appendChild(b);},250);
 EN['Bulunan:']='Found:';
 /* eşya inceleme: kâğıt ve nesneler net, iki yüzlü kart olarak döner */
 if(X.IN&&io){X.itemCss=1;const IN=X.IN,box=document.createElement('div'),cd=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1100px;pointer-events:none;padding-bottom:21vh;box-sizing:border-box;filter:drop-shadow(0 18px 30px #000)';cd.style.cssText='position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d';box.appendChild(cd);io.insertBefore(box,io.firstChild);io.style.background='radial-gradient(ellipse at 50% 42%,#2a2018 0,#0c0907 60%,#050403 100%)';
