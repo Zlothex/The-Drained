@@ -1,5 +1,5 @@
 // The Drained · çevrimdışı oynama. Sürüm değişince yeni oyun arka planda indirilir, eskisi ancak o zaman silinir.
-const V='2026122407',C='drained-'+V,F=['index.html','version.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','favicon.png','favicon.ico'];
+const V='2026122408',C='drained-'+V,F=['index.html','version.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','favicon.png','favicon.ico'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{for(const f of F){const r=await fetch(f,{cache:'reload'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(f,r);}}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('drained-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;const p=u.pathname.slice(new URL(self.registration.scope).pathname.length);
