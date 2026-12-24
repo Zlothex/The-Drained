@@ -610,7 +610,7 @@ else{
 <div id="rot">📱 Daha iyi oynamak için telefonunu yan çevir.</div>
 <div id="glitch"></div>
 <div id="kb"><div id="kbT"></div></div>
-<div class="screen" id="bestS"><h2>YARATIKLAR</h2><div class="small">Amerikan efsanelerinden ve 'Sular Çekilince'den varlıklar. Gördüklerin açılır.</div><div id="bestL"></div><button class="mi" data-a="back">Geri</button></div>
+<div class="screen" id="bestS"><h2>YARATIKLAR</h2><div class="small">Amerikan efsanelerinden ve 'The Drained'den varlıklar. Gördüklerin açılır.</div><div id="bestL"></div><button class="mi" data-a="back">Geri</button></div>
 <div class="screen" id="choice"><h2 id="chT"></h2><div class="story" id="chD"></div><button class="mi" data-a="ch1" id="chA"></button><button class="mi" data-a="ch2" id="chB"></button><div class="small" id="chH"></div></div>
 <div id="achPop"></div>
 <div class="screen" id="slotS"><h2 id="slotT">KAYIT SEÇ</h2><div id="slotL" style="display:flex;flex-direction:column;align-items:center"></div><button class="mi" data-a="back">Geri</button></div>
@@ -1331,10 +1331,10 @@ function audioInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   [[46,.05],[69.4,.025],[92.7,.012]].forEach(([f,g])=>{const o=AC.createOscillator();o.frequency.value=f;const gg=AC.createGain();gg.gain.value=g;const lf=AC.createOscillator();lf.frequency.value=.07+Math.random()*.1;const lg=AC.createGain();lg.gain.value=g*.8;lf.connect(lg);lg.connect(gg.gain);o.connect(gg);gg.connect(MG);o.start();lf.start();});}
 const p3=window.p3=(dx,dz)=>({dx,dz,valueOf(){return -Math.sin(Math.atan2(dx,dz)-P.yaw);}});
 function outNode(pan){if(pan&&typeof pan==='object'){const q=window.S3D&&S3D.node(pan);if(q)return q;pan=+pan;}if(AC.createStereoPanner&&pan){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(MG);return p;}return MG;}
-function noiseHit(dur,freq,q,vol,type='lowpass',pan=0,delay=0){if(!AC)return;const s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();const t=AC.currentTime+delay;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(outNode(pan));s.start(t,Math.random());s.stop(t+dur+.05);}
-function tone(fr,dur,vol,type='sine',to=null,pan=0,delay=0){if(!AC)return;const o=AC.createOscillator();o.type=type;const g=AC.createGain();const t=AC.currentTime+delay;o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(outNode(pan));o.start(t);o.stop(t+dur+.05);}
+const VOX=[];let voxT=0;function voxAdd(e,...n){VOX.push([e,n]);}function voxSweep(){const t=AC?AC.currentTime:0;for(let i=VOX.length-1;i>=0;i--){const v=VOX[i];if(t<v[0])continue;try{v[1][0].stop();}catch(e){}for(const n of v[1])try{n.disconnect();}catch(e){}VOX.splice(i,1);}}setInterval(voxSweep,400);function noiseHit(dur,freq,q,vol,type='lowpass',pan=0,delay=0){if(!AC||(VOX.length>90&&vol<.3))return;const s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();const t=AC.currentTime+delay;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(outNode(pan));s.start(t,Math.random());s.stop(t+dur+.05);voxAdd(t+dur+.25,s,f,g);}
+function tone(fr,dur,vol,type='sine',to=null,pan=0,delay=0){if(!AC||(VOX.length>90&&vol<.1))return;const o=AC.createOscillator();o.type=type;const g=AC.createGain();const t=AC.currentTime+delay;o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(outNode(pan));o.start(t);o.stop(t+dur+.05);voxAdd(t+dur+.25,o,g);}
 const SND={
   shot(){noiseHit(.4,2600,.7,1);tone(130,.28,.7,'sine',38);},
   empty(){tone(1100,.04,.15,'square');},
@@ -2905,7 +2905,7 @@ const ALB_EN={nethrik:[null,'Eyes born of mud. They squint when they look at the
  ua:['The Tall Man','No face. But I know it\'s looking.'],gulya:['Hollow Man','It called me with my mother\'s voice.'],revenant:['Revenant','A muddy shroud, heavy steps.'],kara:['Wendigo','I didn\'t open the door. It was inside anyway.'],
  scream:['Screamer','Its scream is still in my ears.'],shadow:['Keeper\'s Shadow','The bullet went through. But the flash stopped it.'],selim:[`${HN}'s True Face`,'Forty years a keeper. Forty years of weariness.'],heart:['The Tall Man\'s Heart','It\'s beating. Still beating.'],
  egg:['Old Friend','A friend from NETHRIK. Smiling... I think.'],helper:[HN,'He wasn\'t wet. Not at all.'],tower:['The Tower Lamp','Burning every night for forty years.']};
-const CHAPS_EN=['Chapter 1 · When the Waters Recede','Chapter 2 · Secret of the Well','Chapter 3 · The Tall Man\'s Heart','Chapter 4 · The Tall Man','Chapter 5 · The Dead Speak','Chapter 6 · The Well Calls','Chapter 7 · Red Lights','Chapter 8 · Broken Signal','Chapter 9 · The Keepers','Chapter 10 · Echo of the Heart','Chapter 11 · The Last Night'];
+const CHAPS_EN=['Chapter 1 · The Drained','Chapter 2 · Secret of the Well','Chapter 3 · The Tall Man\'s Heart','Chapter 4 · The Tall Man','Chapter 5 · The Dead Speak','Chapter 6 · The Well Calls','Chapter 7 · Red Lights','Chapter 8 · Broken Signal','Chapter 9 · The Keepers','Chapter 10 · Echo of the Heart','Chapter 11 · The Last Night'];
 const KEYN_EN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump / Hold breath',use:'Interact',flash:'Flashlight',reload:'Reload',med:'First aid',photo:'Flash (photo)',nail:'Iron nail',charm:'Charm',salt:'Salt'};
 const WH_EN=['...go back...','...this place is ours...','...put out the lamp...','...I see you...','...don\'t look behind you...','...you will stay too...','...the water is coming...','...forty years...','...you\'re it...'];
 const PL_EN=['ALWAYS WATCHING','DON\'T LOOK BEHIND','YOU CAN\'T ESCAPE','NO FACE','AMONG THE TREES','DON\'T SLEEP','THE WATER COMES','FORTY YEARS','IT CHOSE YOU','DON\'T PUT OUT THE LIGHT'];
@@ -2920,7 +2920,7 @@ const MISC_EN={
  'Hassasiyet −':'Sensitivity −','Hassasiyet +':'Sensitivity +','Yayıncı düzeni: sağ altta yüz kameran için boş alan ve sağ üstte korku ölçer (BPM).':'Streamer layout: an empty area bottom-right for your face cam and a fear meter (BPM) top-right.',
  'Seslendirme: "ses" klasörüne kaydettiğin mp3 dosyaları altyazılarla birlikte çalınır (seslendirme-listesi.txt).':'Voice-over: mp3 files you record into the "ses" folder play along with the subtitles (seslendirme-listesi.txt).',
  'TikTok canlı yayın modu: izleyici hediyeleri oyunda olay tetikler. Bilgisayarında "tiktok-kopru.js" açık olmalı (KURULUM.txt).':'TikTok live mode: viewer gifts trigger events in the game. "tiktok-kopru.js" must be running on your computer (KURULUM.txt).',
- "Amerikan efsanelerinden ve 'Sular Çekilince'den varlıklar. Gördüklerin açılır.":"Beings from American folklore and from 'When the Waters Recede'. The ones you've seen are unlocked.",
+ "Amerikan efsanelerinden ve 'The Drained'den varlıklar. Gördüklerin açılır.":"Beings from American folklore and from 'The Drained'. The ones you've seen are unlocked.",
  'BAŞLAMAK İÇİN TIKLA / DOKUN':'CLICK / TAP TO START','Geçmek için herhangi bir tuşa bas':'Press any key to skip','YÜKLENİYOR…':'LOADING…','📱 Daha iyi oynamak için telefonunu yan çevir.':'📱 Turn your phone sideways for a better experience.',
  "Kafakirigi Games · Telif hakları Kafakirigi Games'e aittir":'Kafakirigi Games · Copyright Kafakirigi Games','Oyundan Çık':'Quit Game',
  'CAN':'HEALTH','FENER':'FLASHLIGHT','AKIL':'SANITY','İLK YARDIM:':'FIRST AID:','FİLM:':'FILM:','TABANCA':'PISTOL','NEFES':'BREATH','KORKU ÖLÇER · BPM':'FEAR METER · BPM','KAMERA ALANI':'CAMERA AREA','Çivi':'Nail','Tılsım':'Charm','Tuz':'Salt',
@@ -2978,7 +2978,7 @@ RX(/^📷 Albüme eklendi: (.*)$/,(m,a)=>'📷 Added to album: '+T(a));RX(/^Mumu
 RX(/^(.*) (\d+)\/(\d+)$/,(m,a,b,c)=>T(a)+' '+b+'/'+c);RX(/^Çamurdan çıkan (.*)'ten kurtul\.$/,(m,a)=>`Get rid of the ${T(a)} that came out of the mud.`);RX(/^KASET (\d+)$/,'TAPE $1');
 RX(/^Bulunan: (\d+)\/(\d+)(.*)$/,(m,a,b,c)=>`Found: ${a}/${b}`+(c?' · Secret friend found ★':''));RX(/^Açılan: (\d+)\/(\d+) \(%(\d+)\)$/,'Unlocked: $1/$2 ($3%)');RX(/^Fotoğraflar: (\d+)\/(\d+) — .*$/,'Photos: $1/$2 — everything new you capture with the flash is added here.');
 RX(/^Kayıt (\d+)$/,'Save $1');RX(/^KAYIT (\d+)$/,'SAVE $1');RX(/^YENİ OYUN · KAYIT YERİ SEÇ$/,'NEW GAME · CHOOSE SLOT');RX(/^Kayıt (\d+) · (.*) · Görev (\d+)\/(\d+) · Kasetler (\d+)\/(\d+)$/,(m,a,b,c,d,e,f)=>`Save ${a} · ${T(b)} · Mission ${c}/${d} · Tapes ${e}/${f}`);
-function T(s){if(LANG==='tr'||s==null)return s;s=String(s);const v=EN[s];if(v!==undefined)return v;for(const[re,f]of ENR){if(re.test(s))return s.replace(re,f);}return s;}
+const TRR=Object.create(null);let l2load=true;addEventListener('load',()=>setTimeout(()=>{l2load=false;},2500));window.__L2=(a,b)=>{if(a!==b&&typeof a==='string'&&typeof b==='string'&&TRR[b]===undefined&&a.length<600&&(l2load||!/\d/.test(a))){TRR[b]=a;if(EN[a]===undefined)EN[a]=b;}return LANG==='en'?b:a;};function T(s){if(s==null)return s;if(LANG==='tr'){const v=TRR[s];return v===undefined?s:v;}s=String(s);const v=EN[s];if(v!==undefined)return v;for(const[re,f]of ENR){if(re.test(s))return s.replace(re,f);}return s;}
 // yapısal eşlemeleri sözlüğe dök
 Object.assign(EN,MISC_EN);
 for(const k in DLG)if(DLG_EN[k])EN[DLG[k][1]]=DLG_EN[k];
@@ -2999,10 +2999,10 @@ Object.assign(EN,{'Bölüm 1 · Aşağı Giden Yol':'Chapter 1 · The Road Down'
 // statik HTML metinlerini çevir (metin düğümleri)
 const TXN=new Map();
 function applyLang(){LANG=settings.lang||'tr';document.documentElement.lang=LANG;
-  const walk=n=>{if(n.nodeType===3){const raw=TXN.has(n)?TXN.get(n):n.nodeValue;const t=raw.trim();if(!t)return;if(!TXN.has(n))TXN.set(n,raw);const tr=LANG==='tr'?raw:(EN[t]!==undefined?raw.replace(t,EN[t]):raw);if(n.nodeValue!==tr)n.nodeValue=tr;return;}
+  const walk=n=>{if(n.nodeType===3){let raw=TXN.has(n)?TXN.get(n):n.nodeValue;let t=raw.trim();if(TRR[t]!==undefined&&EN[t]===undefined){raw=raw.replace(t,TRR[t]);t=raw.trim();}if(!t)return;if(!TXN.has(n))TXN.set(n,raw);const tr=LANG==='tr'?raw:(EN[t]!==undefined?raw.replace(t,EN[t]):raw);if(n.nodeValue!==tr)n.nodeValue=tr;return;}
     if(n.nodeType===1&&!/^(SCRIPT|STYLE|CANVAS|svg)$/i.test(n.tagName)&&!['hud'].includes(n.id))for(const c of n.childNodes)walk(c);};
   walk(document.body);
-  ['stats','ammo','inv','bpm','breath','camBox','touch'].forEach(id=>{const el=$(id);if(el){const w2=n=>{if(n.nodeType===3){const raw=TXN.has(n)?TXN.get(n):n.nodeValue;const t=raw.trim();if(!t)return;if(!TXN.has(n))TXN.set(n,raw);n.nodeValue=LANG==='tr'?raw:(EN[t]!==undefined?raw.replace(t,EN[t]):raw);}else for(const c of n.childNodes)w2(c);};w2(el);}});
+  ['stats','ammo','inv','bpm','breath','camBox','touch'].forEach(id=>{const el=$(id);if(el){const w2=n=>{if(n.nodeType===3){let raw=TXN.has(n)?TXN.get(n):n.nodeValue;let t=raw.trim();if(TRR[t]!==undefined&&EN[t]===undefined){raw=raw.replace(t,TRR[t]);t=raw.trim();}if(!t)return;if(!TXN.has(n))TXN.set(n,raw);n.nodeValue=LANG==='tr'?raw:(EN[t]!==undefined?raw.replace(t,EN[t]):raw);}else for(const c of n.childNodes)w2(c);};w2(el);}});
   const lb=document.querySelector('[data-a=lang]');if(lb)lb.textContent=LANG==='tr'?'Dil: Türkçe':'Language: English';
   $('gTitle').textContent=CONFIG.title;
   $('story').innerHTML=LANG==='tr'?STORY_TR:`In the spring of 1987 the gates of the ${DAM_EN} closed and the town of <em>${V}</em> sank beneath the water.<br><br>Forty years later, in the dry summer of 2026, the water receded.<br><br>A week ago an unsigned letter was left at your door. It held a single sentence:<br><em>"There is still a light burning in the town."</em>`;
@@ -3501,7 +3501,7 @@ MDL.on=true;
 <script>
 // ===== GFX: grafik kalitesi, gökyüzü, ot/kaya/iç mekân detayları, son işlem (bloom, AO, FXAA, renk) =====
 (function(){
-const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const L2=window.__L2;
 const mob=()=>{try{return TOUCH.on||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);}catch(e){return false;}};
 if(settings.q==null)settings.q=mob()?0:2;
 const Q=()=>settings.q|0;window.GFXQ=Q;
@@ -3835,7 +3835,7 @@ const X=window.EXT;if(!X||X.__ok)return;X.__ok=1;
 const $=id=>document.getElementById(id);
 const tr=s=>{try{return T(s);}catch(e){return s;}};
 const EN=()=>{try{return LANG==='en';}catch(e){return false;}};
-const L2=(a,b)=>EN()?b:a;
+const L2=window.__L2;
 const rr=(a,b)=>a+Math.random()*(b-a);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
 const playing=()=>state==='play'&&!paused&&!reading;
@@ -4200,7 +4200,7 @@ const X=window.EXT;if(!X||X.__ok2)return;X.__ok2=1;const D=X.dbg;
 const $=id=>document.getElementById(id);
 const tr=s=>{try{return T(s);}catch(e){return s;}};
 const EN=()=>{try{return LANG==='en';}catch(e){return false;}};
-const L2=(a,b)=>EN()?b:a;
+const L2=window.__L2;
 const rr=(a,b)=>a+Math.random()*(b-a);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
 const playing=()=>state==='play'&&!paused&&!reading;
@@ -4672,7 +4672,7 @@ const X=window.EXT;if(!X||X.__ok3)return;X.__ok3=1;const D=X.dbg,D2=X.dbg2,Y2=X.
 const $=id=>document.getElementById(id);
 const tr=s=>{try{return T(s);}catch(e){return s;}};
 const EN=()=>{try{return LANG==='en';}catch(e){return false;}};
-const L2=(a,b)=>EN()?b:a;
+const L2=window.__L2;
 const rr=(a,b)=>a+Math.random()*(b-a);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
 const playing=()=>state==='play'&&!paused&&!reading;
@@ -5048,7 +5048,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 // ===== EXT4: yeni duraklatma ekranı, arayüz hataları, kontrol listesi =====
 (function(){
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
-const X=window.EXT;const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const X=window.EXT;const L2=window.__L2;
 const css=document.createElement('style');css.textContent=`
 .screen{justify-content:flex-start!important;padding:22px 12px;box-sizing:border-box}
 .screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
@@ -5174,7 +5174,7 @@ X.dbg4.VG=VG;X.dbg4.PUD=PUD;X.dbg4.get=()=>({PEEK});X.dbg4.peekForce=()=>{peekCd
 <script>
 // ===== EXT5: LABORATUVAR / SHOWROOM — bütün karakterleri yakından incele (şakacı korkularla) =====
 (function(){
-const X=window.EXT;const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};const rr=(a,b)=>a+Math.random()*(b-a);
+const X=window.EXT;const L2=window.__L2;const rr=(a,b)=>a+Math.random()*(b-a);
 const LY=260;// laboratuvar zemini (haritanın çok üstünde kapalı oda)
 const sfx=(n,...a)=>{try{SND[n](...a);}catch(e){}};
 const beast=k=>{try{const b=BEAST.find(b=>b[0]===k);return b?[T(b[1]),T(b[2])]:null;}catch(e){return null;}};
@@ -5369,7 +5369,7 @@ try{settings.tts=0;settings.narr=0;}catch(e){}
 // ===== EXT6: eşya inceleme, saklanma aralığı, yönlü sesler, kış, bulmacalar, tek can, canlı menü, jenerik, fotoğraf albümü =====
 (function(){
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
-const X=window.EXT;const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};const rr=(a,b)=>a+Math.random()*(b-a);
+const X=window.EXT;const L2=window.__L2;const rr=(a,b)=>a+Math.random()*(b-a);
 const _AC=()=>{try{return AC;}catch(e){return null;}},_OUT=()=>{try{return MG||AC.destination;}catch(e){return AC.destination;}};
 const sfx=(n,...a)=>{try{SND[n](...a);}catch(e){}};const toastX=(a,b)=>{try{toast(a,b);}catch(e){try{pickMsg(a);}catch(_){}}};
 const css=document.createElement('style');css.textContent=`
@@ -5548,9 +5548,9 @@ const _end=window.ending;window.ending=function(k){const r=_end.apply(this,argum
 let MYPH=[];try{MYPH=JSON.parse(localStorage.getItem('sc_myph')||'[]');}catch(e){}
 function capture(){try{const w=480,h=Math.round(cv.height/cv.width*w);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);const u=c.toDataURL('image/jpeg',.72);
  MYPH.unshift({u,t:new Date().toLocaleString().slice(0,16),m:Math.max(0,S.m)+1});if(MYPH.length>10)MYPH.length=10;try{localStorage.setItem('sc_myph',JSON.stringify(MYPH));}catch(e){MYPH.length=5;try{localStorage.setItem('sc_myph',JSON.stringify(MYPH));}catch(_){}}}catch(e){}}
-const _ph=window.photo;if(_ph)window.photo=function(){const f0=P.film;const r=_ph.apply(this,arguments);try{if(P.film!==f0||true){(window.__afterRender=window.__afterRender||[]).push(capture);}}catch(e){}return r;};
+const _ph=window.photo;if(_ph)window.photo=function(){const f0=P.film;const r=_ph.apply(this,arguments);try{if(P.film!==f0){(window.__afterRender=window.__afterRender||[]).push(capture);}}catch(e){}return r;};
 function albMine(){const s=$('albS');if(!s)return;let g=$('albMine');if(!g){const h=document.createElement('h3');h.id='albMineH';h.style.cssText='font-weight:normal;letter-spacing:4px;color:#c9a86a;margin:16px 0 0';s.insertBefore(h,s.querySelector('[data-a=back],[data-x=back]'));g=document.createElement('div');g.id='albMine';s.insertBefore(g,s.querySelector('[data-a=back],[data-x=back]'));}
- $('albMineH').textContent=L2('ÇEKTİĞİN FOTOĞRAFLAR','YOUR PHOTOS');g.innerHTML=MYPH.length?MYPH.map((p,i)=>`<figure><img src="${p.u}"><figcaption><span>${L2('Görev','Mission')} ${p.m}</span><a download="SularCekilince_flas_${i+1}.jpg" href="${p.u}">${L2('İndir','Save')}</a></figcaption></figure>`).join(''):`<div class="small">${L2('Henüz flaşla fotoğraf çekmedin.','You have not taken any flash photos yet.')}</div>`;}
+ $('albMineH').textContent=L2('ÇEKTİĞİN FOTOĞRAFLAR','YOUR PHOTOS');g.innerHTML=MYPH.length?MYPH.map((p,i)=>`<figure><img src="${p.u}"><figcaption><span>${L2('Görev','Mission')} ${p.m}</span><a download="The_Drained_photo_${i+1}.jpg" href="${p.u}">${L2('İndir','Save')}</a></figcaption></figure>`).join(''):`<div class="small">${L2('Henüz flaşla fotoğraf çekmedin.','You have not taken any flash photos yet.')}</div>`;}
 const _ss=window.showScreen;window.showScreen=function(id){const r=_ss.apply(this,arguments);if(id==='albS')try{albMine();}catch(e){}return r;};
 
 /* ---------- duraklatma menüsüne "Eşyalar", ayarlara "Mevsim" ---------- */
@@ -5596,7 +5596,7 @@ X.dbg6={inspOpen,inspClose,IN,pzOpen,PZ,credits,KN,MYPH,capture,menuDraw,MU};
 <script>
 // ===== EXT7: 49 yeni özellik (oynanış, korku, hikâye, dünya, eşya, yayıncı, konfor) =====
 (function(){
-const X=window.EXT;const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};const rr=(a,b)=>a+Math.random()*(b-a);
+const X=window.EXT;const L2=window.__L2;const rr=(a,b)=>a+Math.random()*(b-a);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(CONFIG.saveKey+'_'+k)||'null');localStorage.setItem(CONFIG.saveKey+'_'+k,JSON.stringify(v));}catch(e){return null;}};
 const sfx=(n,...a)=>{try{SND[n](...a);}catch(e){}};const msg=t=>{try{pickMsg(t);}catch(e){}};const toastX=(a,b)=>{try{toast(a,b);}catch(e){msg(a);}};
 const speak=(t,w)=>{try{X.speak&&X.speak(t,w);}catch(e){}};const achX=k=>{try{ach(k);}catch(e){}};
@@ -5947,7 +5947,7 @@ X.dbg7={DH,DRAG,BOAT,ESC,DOG,ROOMS,CEIL:()=>CEIL,archStart,paper,memory,note,min
 <script>
 // ===== EXT8: İpucu düğmesi (Y) + Oyun sonu kartı =====
 (function(){
-const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const L2=window.__L2;
 const store=(k,v)=>{const K=CONFIG.saveKey+'_'+k;if(v===undefined){try{return JSON.parse(localStorage.getItem(K));}catch(e){return null;}}try{localStorage.setItem(K,JSON.stringify(v));}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=document.createElement('style');css.textContent=`
@@ -6023,7 +6023,7 @@ const _en=window.ending;if(_en)window.ending=function(){const r=_en.apply(this,a
 <script>
 // ===== EXT9: final sadeleştirme + kayıt yedeği + sekme değişince duraklatma =====
 (function(){
-const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const L2=window.__L2;
 const PRE=CONFIG.saveKey;
 // ---- 1) duraklatma menüsünden çıkanlar; Ses Kayıtları -> Kasetler sayfasına ----
 function tidy(){const p=$('pause');if(p){p.querySelectorAll('[data-x=photo],[data-x=scares],[data-x=board],[data-x=recs]').forEach(b=>b.remove());}
@@ -6419,7 +6419,7 @@ attrs();story();setTimeout(()=>{try{applyLang();}catch(e){}booted=true;try{last=
 // ===== ext14: Kasabaya arabayla geliş + Dean'in arabası (bin/in, bagajdan fener) =====
 (function(){
 const X=window.EXT;if(!X)return;
-const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const L2=window.__L2;
 const CAR={x:-1.6,z:-100,yaw:0};// sağ şeritte, kasabanın güney girişinde
 const lft=()=>[Math.cos(CAR.yaw),-Math.sin(CAR.yaw)],fwd=()=>[Math.sin(CAR.yaw),Math.cos(CAR.yaw)];
 const wpt=(lx,lz)=>{const[a,b]=lft(),[c,d]=fwd();return[CAR.x+a*lx+c*lz,CAR.z+b*lx+d*lz];};
@@ -6671,7 +6671,7 @@ setTimeout(()=>{try{const uf=window.useItem;window.useItem=function(){};}catch(e
 // ===== ext16: Polaroid anılar + albüm, dedenin evi, 21.47 olayı, bilinmeyen numara (mesaj + arama), gizli sürprizler =====
 (function(){
 const X=window.EXT;if(!X)return;
-const L2=(a,b)=>{try{return LANG==='en'?b:a;}catch(e){return a;}};
+const L2=window.__L2;
 const KEY=()=>{try{return CONFIG.saveKey+'_mem_'+SLOT;}catch(e){return 'drained_mem';}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY()))||[];}catch(e){return[];}};
 const save=a=>{try{localStorage.setItem(KEY(),JSON.stringify(a));}catch(e){}};
@@ -6882,7 +6882,7 @@ window.__DRS=MB?540:900;if(MB)cur=540;
 <script>
 // ===== ext18: gerçek el feneri gölgeleri, gerçek modelli düşmanlar, 1987 evlerinin canlı parçaları, üç boyutlu ses =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a,rr=(a,b)=>a+Math.random()*(b-a);
+const X=window.EXT,L2=window.__L2,rr=(a,b)=>a+Math.random()*(b-a);
 const MOBI=TOUCH.on||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);if(settings.shd==null)settings.shd=MOBI?0:1;if(settings.s3d==null)settings.s3d=1;
 /* ---------- 1) FENER GÖLGESİ ---------- */
 const SH={ok:null,tex:null,fb:null,size:0,prog:null,U2:null,mat:new Float32Array(16),phantom:null,draws:0,info:''};window.SHADOW=SH;
@@ -6980,11 +6980,11 @@ const _rn=X.render;X.render=function(){_rn&&_rn.apply(this,arguments);try{if(sta
 const _up=X.update;X.update=function(dt){const r=_up&&_up.apply(this,arguments);try{homeU(dt);phantomU(dt);}catch(e){}return r;};
 
 /* ---------- 4) ÜÇ BOYUTLU SES ---------- */
-let act=0;function blocked(dx,dz){const y=P.y+1.3;for(const b of COL){if(b.y0>y||b.y1<y)continue;let t0=.02,t1=.96;const A=[[P.x,dx,b.x0,b.x1],[P.z,dz,b.z0,b.z1]];let hit=true;for(const[o,d,l,h]of A){if(Math.abs(d)<1e-5){if(o<l||o>h){hit=false;break;}continue;}let a=(l-o)/d,c=(h-o)/d;if(a>c){const q=a;a=c;c=q;}t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){hit=false;break;}}if(hit)return true;}return false;}
+function blocked(dx,dz){const y=P.y+1.3;for(const b of COL){if(b.y0>y||b.y1<y)continue;let t0=.02,t1=.96;const A=[[P.x,dx,b.x0,b.x1],[P.z,dz,b.z0,b.z1]];let hit=true;for(const[o,d,l,h]of A){if(Math.abs(d)<1e-5){if(o<l||o>h){hit=false;break;}continue;}let a=(l-o)/d,c=(h-o)/d;if(a>c){const q=a;a=c;c=q;}t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1){hit=false;break;}}if(hit)return true;}return false;}
 SH.blocked=blocked;
-window.S3D={node(p){try{if(!settings.s3d)return null;const n=AC.createPanner();n.panningModel=act<(TOUCH.on?4:20)?'HRTF':'equalpower';n.distanceModel='linear';n.rolloffFactor=0;const l=Math.hypot(p.dx,p.dz)||1,x=p.dx/l*2,z=p.dz/l*2;
-  if(n.positionX){n.positionX.value=x;n.positionY.value=0;n.positionZ.value=z;}else n.setPosition(x,0,z);act++;setTimeout(()=>{act--;setTimeout(()=>{try{n.disconnect();}catch(e){}},4000);},1500);S3D.last=[x,z];
-  if(l>2.5&&blocked(p.dx,p.dz)){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=850;n.connect(f);f.connect(MG);S3D.muf=(S3D.muf||0)+1;}else n.connect(MG);S3D.n=(S3D.n||0)+1;return n;}catch(e){return null;}}};
+// sabit havuz: her ses için yeni düğüm açmak yerine aynı düğümler sırayla kullanılır
+const POOL=[];window.S3D={POOL,node(p){try{if(!settings.s3d)return null;const T0=AC.currentTime;let q=POOL.find(o=>o.t<=T0);if(!q){if(POOL.length>=(TOUCH.on?8:18))return null;const n=AC.createPanner(),f=AC.createBiquadFilter();n.panningModel=POOL.length<(TOUCH.on?4:18)?'HRTF':'equalpower';n.distanceModel='linear';n.rolloffFactor=0;f.type='lowpass';n.connect(f);f.connect(MG);q={n,f};POOL.push(q);}
+  q.t=T0+1.7;const l=Math.hypot(p.dx,p.dz)||1,x=p.dx/l*2,z=p.dz/l*2,n=q.n;if(n.positionX){n.positionX.value=x;n.positionY.value=0;n.positionZ.value=z;}else n.setPosition(x,0,z);S3D.last=[x,z];const b=l>2.5&&blocked(p.dx,p.dz);q.f.frequency.value=b?850:19000;if(b)S3D.muf=(S3D.muf||0)+1;S3D.n=(S3D.n||0)+1;return n;}catch(e){return null;}}};
 function listen(){if(!AC)return;const L=AC.listener,x=Math.sin(P.yaw),z=Math.cos(P.yaw);if(L.forwardX){L.forwardX.value=x;L.forwardY.value=0;L.forwardZ.value=z;L.upX.value=0;L.upY.value=1;L.upZ.value=0;}else L.setOrientation(x,0,z,0,1,0);}
 (function loop(){requestAnimationFrame(loop);try{if(state==='play')listen();}catch(e){}})();
 
@@ -6998,7 +6998,7 @@ setInterval(()=>{const s=document.getElementById('settings');if(!s||s.__x18)retu
 <script>
 // ===== ext19: etiketli gerçekçi eşyalar, mantıklı yerleşim, yön şeridi + yol işareti, kurulu sofralar =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a;if(settings.nav==null)settings.nav=1;
+const X=window.EXT,L2=window.__L2;if(settings.nav==null)settings.nav=1;
 /* ---------- 1) EŞYA DOKUSU ---------- */
 let TEX=null;const MS={};const A=1024;
 function atlas(){const c=document.createElement('canvas');c.width=c.height=A;const x=c.getContext('2d');let sd=7;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
@@ -7146,7 +7146,7 @@ setInterval(()=>{const s=document.getElementById('settings');if(!s||s.__x19)retu
 <script>
 // ===== ext20: arama ekibinin kampı + 21:47'de bütün evlerin ışığı =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a;const GM=X.__gm;
+const X=window.EXT,L2=window.__L2;const GM=X.__gm;
 /* ---------- 1) KAMP ---------- */
 let C=null,G=null,TEX=null,bad=false;
 function spot(){let best=null,bs=1e9;for(let z=-30;z>=-96;z-=2)for(const sx of[1,-1])for(let ax=9;ax<=44;ax+=2){const x=sx*ax;let lo=1e9,hi=-1e9;for(let i=-4;i<=4;i+=2)for(let j=-4;j<=4;j+=2){const h=terrain(x+i,z+j);lo=Math.min(lo,h);hi=Math.max(hi,h);}
@@ -7213,10 +7213,10 @@ const _l=X.lights;X.lights=function(pl,plc,eye,reg){_l&&_l(pl,plc,eye,reg);if(st
 
 </script>
 <script>
-window.__BUILD={"v": "4.1", "id": "2026122402", "n": [["Telefon kulübesi: 1987'yi ara ve Bay Grant'ı delillerle konuştur.", "The phone booth: call 1987 and use your evidence to make Mr. Grant talk."], ["Okuldaki kasaba maketine bak. Kırmızı noktalar bebekleri gösteriyor.", "Look at the model town in the school. The red dots show the dolls."], ["Kilise, okul ve başkanın odası yeniden döşendi. Mağara artık kaya.", "The church, the school and the mayor's office are furnished. The cave is real rock."], ["Karanlıkta sana benzeyen biri var. Durduğunda bir adım fazla duyarsan dönme.", "Someone out there looks like you. And listen for one extra footstep."], ["Fragman modu: duraklatma menüsünden aç, ekranı kaydet, paylaş.", "Trailer mode: open it from the pause menu, record your screen and share."]]};
+window.__BUILD={"v": "4.2", "id": "2026122403", "n": [["Uzun oyunda sesler birikip oyunu ağırlaştırıyordu, düzeltildi.", "Fixed sounds piling up and slowing the game during long sessions."], ["Film bitince fotoğraf görevleri ve son dövüş artık takılmıyor.", "Photo missions and the final fight no longer get stuck when you run out of film."], ["Yeni oyun artık gerçekten sıfırdan başlıyor.", "A new game now really starts from zero."], ["Dil değişince bütün yazılar doğru dile geçiyor.", "All text now follows the language you choose."], ["Kilitli kapıların görünümü ve boş kamera hataları düzeltildi.", "Fixed locked doors and the empty camera."]]};
 // ===== ext21: güncelleme ekranı + bilgisayara yükleme =====
 (function(){
-const X=window.EXT,B=window.__BUILD,L2=(a,b)=>settings.lang==='en'?b:a;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
+const X=window.EXT,B=window.__BUILD,L2=window.__L2;if(!B)return;const K='drained_ver';let seen=null,old=false;try{seen=localStorage.getItem(K);old=!!localStorage.getItem(CONFIG.saveKey+'_langChosen');if(!old&&!seen){localStorage.setItem(K,B.id);seen=B.id;}}catch(e){}
 const css=document.createElement('style');css.textContent='#updO{position:fixed;inset:0;z-index:9000;background:#04080b;display:none;color:#e6dcc2;font-family:Georgia,serif;text-align:center}#updO canvas{position:absolute;inset:0;width:100%;height:100%}#updO .b{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:min(760px,90vw)}#updO h2{font-weight:400;letter-spacing:.32em;font-size:clamp(22px,3.4vw,40px);margin:0 0 6px;text-indent:.32em}#updO .v{letter-spacing:.2em;font-size:14px;color:#c9a86a}#updO .p{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:min(560px,86vw)}#updO .st{font-size:17px;margin-bottom:12px;text-shadow:0 1px 4px #000}#updO .br{height:5px;background:rgba(230,220,194,.18)}#updO .br i{display:block;height:100%;width:0;background:#ffc95e}#updO .pc{font-size:14px;margin-top:9px;color:#cbbf9f}#updO ul{list-style:none;padding:20px 26px;margin:22px auto 0;text-align:left;background:rgba(4,8,11,.82);border-left:3px solid #8a6d3b;font-size:17px;line-height:1.5;display:none;max-height:52vh;overflow:auto}#updO li{margin:7px 0}#updO button{margin-top:18px;font:17px Georgia,serif;letter-spacing:.12em;padding:12px 34px;background:#5a1712;border:1px solid #a8452f;color:#fff3dc;cursor:pointer;display:none}#updO button:hover,#updO button:focus{background:#7a2018}#instB{display:none}';document.head.appendChild(css);
 const O=document.createElement('div');O.id='updO';O.innerHTML='<canvas></canvas><div class="b"><h2>THE DRAINED</h2><div class="v"></div><ul></ul><button></button></div><div class="p"><div class="st"></div><div class="br"><i></i></div><div class="pc"></div></div>';document.body.appendChild(O);const q=s=>O.querySelector(s),cv2=q('canvas'),x=cv2.getContext('2d');let busy=false,prog=0,shown=0,raf=0;
 const STEP=[[0,'Göl boşaltılıyor','Draining the lake'],[.18,'Çamur temizleniyor','Clearing the mud'],[.36,'Evler yerine konuyor','Putting the houses back'],[.55,'Saatler 21.47\'ye kuruluyor','Setting the clocks to 9:47'],[.74,'Mumlar yakılıyor','Lighting the candles'],[.9,'Kapılar içeriden kilitleniyor','Locking the doors from the inside']];
@@ -7268,7 +7268,7 @@ let hold=0;setInterval(()=>{try{if(!P.hidden||P.hidden.car||paused||reading||sta
 <script>
 // ===== ext23: yeni olaylar + telefon düzeltmeleri =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a,Y=(window.__Y87||[]).filter(o=>o.frozen);
+const X=window.EXT,L2=window.__L2,Y=(window.__Y87||[]).filter(o=>o.frozen);
 const inH=h=>P.x>h.x0&&P.x<h.x1&&P.z>h.z0&&P.z<h.z1&&Math.abs(P.y-(h.B||0))<2.5;
 const dist=(x,z)=>Math.hypot(P.x-x,P.z-z);
 const BK=['remy','c21','c23'];
@@ -7333,7 +7333,7 @@ setInterval(()=>{try{document.body.classList.toggle('reads',!!reading);if(!TOUCH
 <script>
 // ===== ext24: ev anıları — kuru evlere ilk girişte o evde yaşananı gösteren kısa sahneler =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a,Y=(window.__Y87||[]).filter(o=>o.frozen);
+const X=window.EXT,L2=window.__L2,Y=(window.__Y87||[]).filter(o=>o.frozen);
 const KEY=()=>CONFIG.saveKey+'_film_'+SLOT;
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY()));if(r&&r.f)return r;}catch(e){}return{f:[],h:[]};};
 const save=r=>{try{localStorage.setItem(KEY(),JSON.stringify(r));}catch(e){}};
@@ -7486,7 +7486,7 @@ X.films={F,Y,replay(i){if(A||state!=='play')return false;const o=i===7?Y.find(o=
 <script>
 // ===== ext25: görev takılması düzeltmeleri =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a;
+const X=window.EXT,L2=window.__L2;
 const inSch=()=>P.x>SCHOOL.x0&&P.x<SCHOOL.x1&&P.z>SCHOOL.z0&&P.z<SCHOOL.z1;
 // 1) Öğretmenin Günlüğü: 3 sayfadan sonra dolaptaki ses bekleniyordu ama oyun bunu söylemiyordu
 const M1=MIS[1],t1=M1.tgt,u1=M1.update;
@@ -7515,7 +7515,7 @@ X.fix25={get last(){return last;}};
 <script>
 // ===== ext26: siyah ekran koruması + telefon (Android / iPhone) hızlandırma =====
 (function(){
-const X=window.EXT,L2=(a,b)=>settings.lang==='en'?b:a;
+const X=window.EXT,L2=window.__L2;
 const MB=X.MB=(()=>{try{return TOUCH.on||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));}catch(e){return false;}})();
 const IOS=X.IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 const RK='drained_devam',LS=localStorage,SS=sessionStorage;
@@ -7557,7 +7557,7 @@ if(MB){const c=document.createElement('style');c.textContent='#pause,#x7sat{back
 <script>
 // ===== ext27: ortak araçlar + kasabanın yeni yerleri =====
 (function(){
-const X=window.EXT,T=window.__TOWN,L2=(a,b)=>settings.lang==='en'?b:a;if(!T||!T.diner)return;
+const X=window.EXT,T=window.__TOWN,L2=window.__L2;if(!T||!T.diner)return;
 const GM=X.__gm,D=Math.hypot,dist=(x,z)=>D(P.x-x,P.z-z);
 const sk=n=>CONFIG.saveKey+'_'+n+'_'+SLOT;
 const K=X.K={L2,dist,get(n,d){try{const v=JSON.parse(localStorage.getItem(sk(n)));return v==null?d:v;}catch(e){return d;}},set(n,v){try{localStorage.setItem(sk(n),JSON.stringify(v));}catch(e){}},
@@ -7903,7 +7903,7 @@ try{for(let i=ACH.length-1;i>=0;i--)if(!KA.includes(ACH[i][0]))ACH.splice(i,1);
  const A=[['places','Kasabalı','Dokuz yeni yerin hepsini keşfet.','tower','s','Local','Discover all nine new places.'],['pike2','Bir Kişi Eksik Değil','Pike\'ı kampa götür.','heart','s','No One Left Behind','Bring Pike back to the camp.'],['uv8','Mor Işıkta','Sekiz gizli yazının hepsini oku.','eye','s','In Purple Light','Read all eight hidden writings.'],['case5','Dosya Kapandı','Delil panosundaki beş bağlantıyı çöz.','key','g','Case Closed','Solve all five links on the evidence board.'],['endRing','Çan','Çanı çaldığın sonu gör.','flame','g','The Bell','See the ending where you ring the bell.'],['endSilent','Sessizlik','Çanı susturduğun sonu gör.','moon','g','Silence','See the ending where you hold the bell still.'],['endUp','Yukarıda','Kapıdan geçtiğin sonu gör.','star','g','Above','See the ending where you go through the door.']];
  for(const a of A){ACH.push(a.slice(0,5));if(typeof ACH_EN!=='undefined')ACH_EN[a[0]]=[a[5],a[6]];}}catch(e){console.warn('başarım',e);}
 let at=0;UPD.push(dt=>{at-=dt;if(at>0)return;at=2;if(K.get('kesif',[]).length>=X.PLACES.length)ach('places');if(K.get('pike',0)===2)ach('pike2');if(K.get('uvY',[]).length>=8)ach('uv8');if(X.caseN()>=5)ach('case5');});
-try{for(const a of ACH){const e=ACH_EN[a[0]];if(e){EN[a[1]]=e[0];EN[a[2]]=e[1];}}Object.assign(EN,{'Yatağın altına saklan':'Hide under the bed','Kuyuya saklan':'Hide in the well','Samanın içine saklan':'Hide in the hay','Taş at (V): yaratıkları başka yöne çeker.':'Throw a stone (V): it draws creatures the other way.','Çık':'Exit','Filtre':'Filter','İleri':'Forward','Geri':'Back','📷 Kaydet':'📷 Save','Bagajı aç':'Open the trunk'});}catch(e){console.warn('sözlük',e);}
+try{for(const a of ACH){const e=ACH_EN[a[0]];if(e){EN[a[1]]=e[0];EN[a[2]]=e[1];}}Object.assign(EN,{'Yatağın altına saklan':'Hide under the bed','Kuyuya saklan':'Hide in the well','Samanın içine saklan':'Hide in the hay','Taş at (V): yaratıkları başka yöne çeker.':'Throw a stone (V): it draws creatures the other way.','Çık':'Exit','Filtre':'Filter','İleri':'Forward','Geri':'Back','📷 Kaydet':'📷 Save','Bagajı aç':'Open the trunk','Dinlen ve kaydet':'Rest and save','Geçmek için dokun':'Tap to skip','KORKU SEVİYESİ':'FEAR LEVEL','Tek can. Ölürsen kayıt silinir. Yaratıklar daha hızlı ve daha acımasız.':'One life.'});}catch(e){console.warn('sözlük',e);}
 setInterval(()=>{if(settings.lang==='en')for(const b of document.querySelectorAll('#photoUI button')){const t=T(b.textContent);if(t!==b.textContent)b.textContent=t;}},2500);
 /* ---------- 20) IŞIKLAR GERİ GELİYOR ---------- */
 const HL=HOUSES.map((h,i)=>({h,i})).filter(o=>!o.h.ruin&&!o.h.noRoof).sort((a,b)=>((a.i*37)%53)-((b.i*37)%53));const litN=()=>Math.round(Math.min(5,X.caseN())/5*HL.length);X.litHouses=()=>HL.slice(0,litN()).map(o=>o.h);let WL0=[],wn=-1,ls=null;
@@ -8200,6 +8200,27 @@ X.trailer={start:trailer,stop:fin,step:tstep,LEN,get on(){return TR;},set t(v){i
 setInterval(()=>{const p=document.getElementById('pause');if(!p||p.__frg||!paused)return;const g=[...p.querySelectorAll('button')].find(b=>/^(Delil Panosu|Evidence Board)$/.test(b.textContent.trim()));if(!g)return;p.__frg=1;const b=document.createElement('button');b.className='mi';b.dataset.x='frg';b.textContent=L2('Fragman Modu','Trailer Mode');b.addEventListener('click',e=>{e.stopPropagation();if(!trailer())pickMsg(L2('Fragman kasabada, dışarıdayken çalışır','Trailer mode works when you are out in the town'));});g.after(b);},800);
 /* ---------- başarımlar ---------- */
 try{for(const a of[['calls','Santral','Kulübedeki altı numarayı da ara.','key','s','Operator','Call all six numbers from the booth.'],['confess','İtiraf','Bay Grant\'a o geceyi anlattır.','star','g','Confession','Make Mr. Grant talk about that night.']]){ACH.push(a.slice(0,5));ACH_EN[a[0]]=[a[5],a[6]];EN[a[1]]=a[5];EN[a[2]]=a[6];}}catch(e){console.warn(e);}
+})();
+
+</script>
+<script>
+// ===== ext34: hata düzeltmeleri (yeni oyun temizliği, kilitli kapılar, film bitince takılma) =====
+(function(){
+const X=window.EXT,K=X.K,L2=K&&K.L2;if(!K)return;const PRE=CONFIG.saveKey+'_';const rd=k=>{try{return JSON.parse(localStorage.getItem(PRE+k)||'null');}catch(e){return null;}},wr=(k,v)=>{try{localStorage.setItem(PRE+k,JSON.stringify(v));}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#diffS [data-a]');if(b&&/^d\d/.test(b.dataset.a))X.isNew=1;},true);
+X.wipe=n=>{const end='_'+n,keep=['hero','hc','ng'];for(const k of Object.keys(localStorage)){if(!k.startsWith(PRE)||!k.endsWith(end))continue;if(keep.includes(k.slice(PRE.length,-end.length)))continue;localStorage.removeItem(k);}localStorage.removeItem(PRE+'slot'+n);};
+const LK=()=>X.dbg2&&X.dbg2.LOCKED||[],opened=()=>rd('locks_'+SLOT)||[];
+function doors(){const o=opened();for(const l of LK()){const i=COL.indexOf(l.box);if(o.includes(l.i)){if(i>=0)COL.splice(i,1);}else if(i<0&&l.box)COL.push(l.box);}}
+const _b=window.beginGame;window.beginGame=beginGame=function(m){const nw=X.isNew;X.isNew=0;if(nw&&SLOT!==9){X.wipe(SLOT);wr('dolls_'+SLOT,[]);if(!(P.inv&&m>0))P.inv=null;}
+ const d=rd('dolls_'+SLOT);if(d)wr('dolls',d);doors();return _b.apply(this,arguments);};
+setInterval(()=>{if(state!=='play'||SLOT===9)return;const d=JSON.stringify(rd('dolls')||[]);if(d!==JSON.stringify(rd('dolls_'+SLOT)))wr('dolls_'+SLOT,JSON.parse(d));
+ // bir görev ya da olay kapıyı açtıysa çizimde de açık kalsın
+ const o=opened();let c=0;for(const l of LK())if(l.box&&!COL.includes(l.box)&&!o.includes(l.i)){o.push(l.i);c=1;}if(c)wr('locks_'+SLOT,o);},1000);
+// film biterse kamera gereken görev kilitlenmesin
+let ft=0;K.upd.push(dt=>{const need=S.m===9||S.m===12||(S.m===16&&S.stage<2)||(S.g&&(S.g.tp==='photo'||(S.g.tp==='final'&&S.stage===2)));if(!need||P.film>0||choosing){ft=0;return;}ft+=dt;if(ft>6){ft=0;P.film=2;pickMsg(L2('Çantanın dibinde bir makara daha buldun','You found one more roll at the bottom of your bag'));K.snd(()=>{tone(900,.05,.08,'square');noiseHit(.1,2500,1,.15);});}});
+// İngilizcede sonradan eklenen düğme ve yazılar
+setInterval(()=>{if(settings.lang!=='en')return;for(const id of['gIntro','photoUI','fearW','bestS']){const r=document.getElementById(id);if(!r)continue;const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(!t)continue;const v=T(t);if(v!==t&&typeof v==='string')n.nodeValue=n.nodeValue.replace(t,v);}}},700);
+const c=document.createElement('style');c.textContent='body.touch #toast{top:92px!important;bottom:auto!important}';document.head.appendChild(c);
 })();
 
 </script>
