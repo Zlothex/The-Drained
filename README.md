@@ -94,3 +94,6 @@ Made by **Qulvaris Studios**
 Character models and animations are based on [Mixamo](https://www.mixamo.com). All brands in the game are made up.
 
 &copy; Qulvaris Studios. All rights reserved.
+
+## Texture credits
+Surface photos and plant scans: [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com), both CC0.
